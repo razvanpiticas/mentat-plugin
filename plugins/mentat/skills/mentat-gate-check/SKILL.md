@@ -85,7 +85,8 @@ this run, unattended, with nobody asked — see
    problem–solution fit; then `wouldPass`, its weakest block (`weakestBlockCode`) and the row to run
    for it (`operationToRun`: the row's id, slug, title, position and why — `WritesTheBlock`, the block
    holds no entry; `DesignsTheTests`, its hypotheses wait for a test; `RunAgain`, the row that wrote
-   it last). Beside the gates: how many would pass, how many blocks stand at their bar, how many
+   it last — and its `publicationState`: `Published`, or `ComingSoon`, a row named that waits for its
+   release and that nobody can start until then). Beside the gates: how many would pass, how many blocks stand at their bar, how many
    hypotheses wait for a test, the latest check and how many checks failed in a row
    (`consecutiveFailures`). A gate fails on a block below its bar **or** on any line of
    `fitPairShortfalls`; one that fails on the pairs alone has no weakest block. `Unlocked`: the build
@@ -258,6 +259,8 @@ from the answers the writes gave. Never paste an item's content into the chat: o
 - **The operation to run is the server's** (`operationToRun`), read, never chosen by you — but on a
   gate failed on the pairs alone, the `concept-and-use-case` or `value-proposition` row for the first
   segment short of a pair.
+- **A row to run that is `ComingSoon` waits for its release.** Report the gate as waiting for that
+  operation's release; never start it, never append it, and never pick another row in its place.
 - **Kill and unlock are on the screens.** Never suggest a tool for either; say where they are.
 - **Report by code, with what it is and its title**, and the numbers as the tool answered them: a confidence is two decimals, a
   threshold is the project's, a shortfall is theirs to read.

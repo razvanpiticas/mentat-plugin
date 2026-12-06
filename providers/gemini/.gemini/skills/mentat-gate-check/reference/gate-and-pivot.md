@@ -21,7 +21,9 @@ reads the pairs (the Value gate) fails on each, whatever its blocks are worth:
 Then: "Would pass: yes/no. Weakest block: {weakestBlockCode}. Operation to run: {position}
 {slug}, because {the reason in words}." The reason in words: `WritesTheBlock` — "it writes
 {block}, which holds no entry"; `DesignsTheTests` — "{block}'s hypotheses wait for a test";
-`RunAgain` — "it wrote {block} last". A gate that would pass has no weakest block and no operation
+`RunAgain` — "it wrote {block} last". When the row's `publicationState` is `ComingSoon`, the line ends
+"Operation to run: {position} {slug}, coming soon: waits for its release." — it is never started and
+never appended, and nobody can run it until it is released. A gate that would pass has no weakest block and no operation
 to run; a gate failed on the pairs alone has no weakest block, and its row is chosen as
 [the row on a gate failed on the pairs alone](#the-row-on-a-gate-failed-on-the-pairs-alone) says.
 
@@ -37,7 +39,8 @@ for a test. {When due: every row below the build is done, so the check can be re
 
 1. **The operations to run again.** Each failed gate's `operationToRun`, by its `slug`; a gate failed
    on the pairs alone has none, and its row is chosen as the next section says. One row per distinct
-   operation, in the order of the positions they name.
+   operation, in the order of the positions they name. An `operationToRun` whose `publicationState` is
+   `ComingSoon` adds no row: say the gate waits for that operation's release.
 2. **The mapping row after them.** One row of `hypotheses-mapping-and-experiments-design`, last:
    whatever the rows run again change, its hypotheses are mapped again and the experiments designed
    from them. When an operation to run is the mapping operation itself (`DesignsTheTests`), it is
