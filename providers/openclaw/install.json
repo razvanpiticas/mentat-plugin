@@ -13,7 +13,6 @@
     ".agents/skills/mentat-inbox",
     ".agents/skills/mentat-linker",
     ".agents/skills/mentat-operation",
-    ".agents/skills/mentat-planner",
     ".agents/skills/mentat-routines",
     ".agents/skills/mentat-search",
     ".agents/skills/mentat-update"

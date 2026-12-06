@@ -18,7 +18,8 @@ a write, and nothing goes straight to another skill — not even when that skill
 the task, as `mentat-operation`'s names a row of the plan. The first skill invoked for any task is
 `mentat-agent`, even when you already know which skill will do the work: that skill is invoked from
 inside `mentat-agent`, after the boot, never from here. Nothing is read or written in a session
-before the agent is booted.
+before the agent is booted, except the portfolios and projects step 2 reads, the new project it
+creates when the person asks for one, and that project's mission.
 
 ## Connecting
 
@@ -63,10 +64,38 @@ Seven steps, in this order, and every one of them reads before it says anything.
    a 403 is explained, not retried; any other refusal — `server_info` first, then
    [Reading a refusal](#reading-a-refusal). Nothing else is called until this answers. Then check
    which research tools this session has, as [Research tools](#research-tools) says.
-2. **Pick the project.** One portfolio with one project: take it, say which. More than one: list them
-   by name with their tier and ask. STOP and use Codex's structured user-input tool when available; if it is unavailable, ask directly in chat to clarify. Never pick for the person; a status of the
-   wrong venture is worse than a question. Keep both identifiers the reads answered: the portfolio's
-   and the project's. `list_runs` takes both.
+2. **Pick the project.** `list_projects` for every portfolio `list_portfolios` answered. Keep both
+   identifiers the reads answered: the portfolio's and the project's. `list_runs` takes both.
+   - **No portfolio.** Stop here. Say: "Your organisation has no portfolio, and every project lives in
+     one. Create it in Mentat in the browser, under Business Intelligence, Portfolios, then run me
+     again." The first portfolio is made with the organisation, so this is an organisation made
+     before that, or one whose portfolios were all deleted.
+   - **Exactly one project in all of them, and the person named none.** Take it, say which, and add
+     "Say 'new project' to start another one instead."
+   - **Otherwise.** List every project by name with its tier, under its portfolio's name when there is
+     more than one portfolio, then "A new project" as the last choice, and ask. With no project at all,
+     "A new project" is the only choice. STOP and use Codex's structured user-input tool when available; if it is unavailable, ask directly in chat to clarify.
+
+   Never pick for the person; a status of the wrong venture is worse than a question.
+
+   **A new project**, when the person picks it or asks for one:
+   1. **The portfolio.** One portfolio: take it and say which. Several: list them by name with their
+      description and project count, and ask which one the project lives in. STOP and use Codex's structured user-input tool when available; if it is unavailable, ask directly in chat to clarify.
+   2. **Ask, in one round:** the project's name, unique within the portfolio; what the business is,
+      in a sentence or two of the person's own words (they may skip it); "New idea or existing
+      business?"; and the time zone its routines run in, offering this machine's zone
+      (`node -p "Intl.DateTimeFormat().resolvedOptions().timeZone"`) for them to confirm or change.
+      STOP and use Codex's structured user-input tool when available; if it is unavailable, ask directly in chat to clarify. Never guess any of them. Why: the existing-business answer picks the route
+      every later session follows, and a routine's cron line means nothing until it says whose
+      morning it is.
+   3. **The mission**, as [Setting the mission](#setting-the-mission) says: where the business wants to
+      be, and by when, and for an existing business where it stands today.
+   4. **Create it.** `create_project` with the portfolio's identifier and the four answers, with no
+      `runId`: no agent is booted yet, so the project is the person's own write. A refused name is
+      asked again; a 403 means the person may not manage projects, which their administrator grants.
+      Then write the mission, as [Setting the mission](#setting-the-mission) says.
+   5. **Go on** to step 3 with the new project. The brief of a project born a moment ago is mostly
+      empty, so the status is short and the next action is the plan's first step.
 3. **Boot.** `list_agents` for the project; boot the agent named "CEO" — every organisation is born
    with one — through the `mentat-agent` skill, which calls `boot_agent` and reads the brief in its
    order. When there is no agent called CEO, boot the one shared agent the list answers; when the list
@@ -97,9 +126,33 @@ Seven steps, in this order, and every one of them reads before it says anything.
    question as much as a write. A line marked "not in this version yet" answers one
    sentence and shows the menu again.
 
-The whole thing is read-only on Mentat. Nothing is written there, no run is opened, until the person
-picks something; then the run is opened through `mentat-agent`, never by a method skill invoked from
-here. The one file it may write is the local one that remembers a "not now" on the research tools.
+The whole thing is read-only on Mentat, with two exceptions: the project `create_project` makes in step
+2 when the person asks for a new one, and the mission of a project that has none, as
+[Setting the mission](#setting-the-mission) says. Nothing else is written there, no run is opened, until the
+person picks something; then the run is opened through `mentat-agent`, never by a method skill invoked
+from here. The one file it may write is the local one that remembers a "not now" on the research tools.
+
+## Setting the mission
+
+Every project needs a mission before its first step runs: the scan and the idea are anchored on it.
+It is set when a project is created, and set here when the brief's `mission` is null — then it is the
+next action, before any other.
+
+1. **Ask** "Where do you want <project> to be, and by when?" — in the person's words: "$1 million a
+   year in three years", "€5,000 a month by the end of 2027". For an existing business, also ask where it
+   stands today on that number. STOP and use Codex's structured user-input tool when available; if it is unavailable, ask directly in chat to clarify.
+2. **Show it back as a goal that can be checked**, one line: what it counts, the unit, the target, at
+   least or at most, the deadline — "Revenue, EUR per month, at least 5,000, by 2027-12-31" — and say
+   that the mission and roadmap review refines it once the idea is stated, and again once the money model
+   is written. Ask whether it stands. A mission with no number or no date is asked again, never
+   guessed.
+3. **Write it**, after the yes, as the person's own goal, with no `runId`: `create_goal(projectId,
+   title, description?, metric: { name, unit, target, direction }, deadline)` with no parent. For an
+   existing business, then `record_goal_measurement` with today's figure, today's date and the person
+   as its source.
+
+Why: the mission is the person's ambition, and only they can say it; everything the plan does traces
+up to it.
 
 ## Research tools
 
@@ -192,6 +245,29 @@ STOP and use Codex's structured user-input tool when available; if it is unavail
 
 For symptoms that survive a retry, read
 [reference/troubleshooting.md](reference/troubleshooting.md).
+
+**A code is never said alone.** The person has not learnt Mentat's codes. Whenever you name a row to
+the person — in the chat, in a question, in an inbox message, in a comment, in a run's summary — say what
+it is, then the code in brackets, then its title: the goal (G-02) "20 organisations pay by mid-2027",
+the customer segment (CS-04) "Solo founders who build with coding agents", the hypothesis (H-CS-002)
+"Founders lose track of work between agent sessions", the task (W-12) "Enter the monthly running
+costs". G is a goal (G-01 the mission), H a hypothesis, T an experiment, E a piece of evidence, Q a
+question, R a risk, IDEA an idea, W a task or another item on the board, DEC a decision; an entry's
+code starts with its block's: CS Customer Segments, VP Value Proposition, CH Channels, CR Customer
+Relationships, RS Revenue Streams, CO Cost Structure, KR Key Resources, KA Key Activities, KP Key
+Partners, CL Competitive Landscape, MM Market Mechanics, ID Innovation and Dislocation. Name a block by
+its name, a step of the plan by its title, a phase of the plan by what it finds out — never a tier
+code such as T2 alone. A bare code belongs only in a tool call.
+
+**Give the person a link to every item you create or change, never its text.** The person reviews
+what you wrote on its page in the web app, not in the chat. Every write's answer carries `webUrl`,
+the page of the item it created or changed. As each step or request that wrote something ends, give
+one line per item it created or changed: what it is, its code and title as the rule above says,
+created or changed, and its `webUrl`. At the end, the list of the whole work is the one ending
+the run answers in `written`: every row the session wrote, read from the server's record of it,
+each with its kind, code, title, change and `webUrl`. Give the person those lines, grouped by kind,
+every one of them, in the session's last reply. Work done outside a run has no such list: give the same lines
+from the answers the writes gave. Never paste an item's content into the chat: one line and its link.
 
 ## Rules that are easy to get wrong
 

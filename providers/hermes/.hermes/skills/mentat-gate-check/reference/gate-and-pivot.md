@@ -72,7 +72,7 @@ fit. `concept-and-use-case` creates our value proposition and aims it at the pro
 3. None of ours aims at one of those profiles: the operation is `concept-and-use-case`. One does and
    its `nextKindOfFit` is still `ProblemSolution`: the operation is `value-proposition`.
 4. That operation is run again as the section above says, the mapping row after it. No row of the
-   plan holds it: say "no row of the plan writes {CS code}'s value proposition; the planner is the
+   plan holds it: say "no row of the plan writes {CS code}'s value proposition; the mission and roadmap review is the
    place to add one."
 
 Every block of that gate cleared its bar, so the business model held there, and what is missing is

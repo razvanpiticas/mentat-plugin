@@ -202,6 +202,29 @@ and never unattended: the blockers go in the run report and the person decides i
 - `INVALID_ARGUMENT` naming `title` — it is blank, over 80 characters or over one line. Name the
   hypothesis in a few words; the sentence goes in `weBelieve`.
 
+**A code is never said alone.** The person has not learnt Mentat's codes. Whenever you name a row to
+the person — in the chat, in a question, in an inbox message, in a comment, in a run's summary — say what
+it is, then the code in brackets, then its title: the goal (G-02) "20 organisations pay by mid-2027",
+the customer segment (CS-04) "Solo founders who build with coding agents", the hypothesis (H-CS-002)
+"Founders lose track of work between agent sessions", the task (W-12) "Enter the monthly running
+costs". G is a goal (G-01 the mission), H a hypothesis, T an experiment, E a piece of evidence, Q a
+question, R a risk, IDEA an idea, W a task or another item on the board, DEC a decision; an entry's
+code starts with its block's: CS Customer Segments, VP Value Proposition, CH Channels, CR Customer
+Relationships, RS Revenue Streams, CO Cost Structure, KR Key Resources, KA Key Activities, KP Key
+Partners, CL Competitive Landscape, MM Market Mechanics, ID Innovation and Dislocation. Name a block by
+its name, a step of the plan by its title, a phase of the plan by what it finds out — never a tier
+code such as T2 alone. A bare code belongs only in a tool call.
+
+**Give the person a link to every item you create or change, never its text.** The person reviews
+what you wrote on its page in the web app, not in the chat. Every write's answer carries `webUrl`,
+the page of the item it created or changed. As each step or request that wrote something ends, give
+one line per item it created or changed: what it is, its code and title as the rule above says,
+created or changed, and its `webUrl`. At the end, the list of the whole work is the one ending
+the run answers in `written`: every row the session wrote, read from the server's record of it,
+each with its kind, code, title, change and `webUrl`. Give the person those lines, grouped by kind,
+every one of them, in the session's last reply. Work done outside a run has no such list: give the same lines
+from the answers the writes gave. Never paste an item's content into the chat: one line and its link.
+
 ## Rules that are easy to get wrong
 
 - **Fetch first, every session.** The procedure and the block's description change when a person

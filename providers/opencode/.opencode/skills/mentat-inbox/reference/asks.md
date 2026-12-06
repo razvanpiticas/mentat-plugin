@@ -18,7 +18,8 @@ the proposed answer.
 | A missing key, tool or access | any skill | the row it concerns, when there is one | what the procedure needed; what was tried; what the run can do without it | "skip this procedure", or "wait for the key" |
 | A prerequisite refusal | `mentat-operation`, on start_run | the roadmap row (`RoadmapItems`) | the operations that have not run, by slug; what forcing past them would mean | "run <them> first", or "force past" |
 | A build row while the build is held | `mentat-operation`, on start_run of a row in `T7` or `T8` | the roadmap row (`RoadmapItems`) | the refusal, naming the gates that have not passed the build check; what forcing the start would mean | run what the build check names, or "force the start" |
-| The plan is missing or finished | `mentat-advance` | the project (no subject) | no thesis, or no next row; what the planner needs the person for | "run the planner with me" |
+| Set the mission | `mentat-advance` | the project (no subject) | the project has no mission, and every step is anchored on one | "<what it counts> <target> by <date>", which the front door writes with the person |
+| The plan is finished | `mentat-advance` | the project (no subject) | no row of the plan is left | "review the mission and the roadmap with me" |
 
 Never an escalation: a canvas write (an entry, a hypothesis, a question, a test card) — done and
 reported; the run report — the summary at end_run; a task's approval — `create_work_item` raises it; a

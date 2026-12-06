@@ -1,6 +1,6 @@
 ---
 name: "mentat-agent"
-description: "Boots one of the organisation's agents on one project and works as it — reads the charter, the mission and its objectives, the team, the person it works for, its own instructions and every open item on the board, then works on what the person asks for or on what a routine says, proposes work from the goals it owns, proposes a change to a goal that is to review as a decision a person accepts, reports the blockers it hit, and records the numbers it measured. Use when the person says \"boot the CEO\", names one of the organisation's agents, asks what an agent should do next, or asks for work to be done and recorded as an agent rather than as themselves. Routes \"plan\" to mentat-planner, \"advance\" and \"do the next one\" to mentat-advance, canvas work to the method skills, and runs a routine's instructions when a routine fired the session."
+description: "Boots one of the organisation's agents on one project and works as it — reads the charter, the mission and its objectives, the team, the person it works for, its own instructions and every open item on the board, then works on what the person asks for or on what a routine says, proposes work from the goals it owns, proposes a change to a goal that is to review as a decision a person accepts, reports the blockers it hit, and records the numbers it measured. Use when the person says \"boot the CEO\", names one of the organisation's agents, asks what an agent should do next, or asks for work to be done and recorded as an agent rather than as themselves. Routes \"review the mission\" and \"re-plan\" to the mission and roadmap review through mentat-operation, \"advance\" and \"do the next one\" to mentat-advance, canvas work to the method skills, and runs a routine's instructions when a routine fired the session."
 argument-hint: "<agent name> <project name or id> [routine name]"
 allowed-tools: "mcp__mentat__server_info, mcp__mentat__list_portfolios, mcp__mentat__list_projects, mcp__mentat__get_project, mcp__mentat__get_project_state, mcp__mentat__list_agents, mcp__mentat__get_agent, mcp__mentat__boot_agent, mcp__mentat__list_routines, mcp__mentat__get_routine, mcp__mentat__list_charter_documents, mcp__mentat__write_charter_document, mcp__mentat__set_charter_document_flags, mcp__mentat__list_agent_documents, mcp__mentat__get_agent_document, mcp__mentat__write_agent_document, mcp__mentat__revise_agent_document, mcp__mentat__set_agent_document_flags, mcp__mentat__record_charter_insight, mcp__mentat__revise_charter_document, mcp__mentat__record_operation_insight, mcp__mentat__record_block_entry_definition_insight, mcp__mentat__record_experiment_definition_insight, mcp__mentat__list_insights, mcp__mentat__get_insight, mcp__mentat__supersede_insight, mcp__mentat__contradict_insight, mcp__mentat__list_goals, mcp__mentat__record_goal_measurement, mcp__mentat__propose_goal_change, mcp__mentat__link_to_goal, mcp__mentat__unlink_from_goal, mcp__mentat__record_project_insight, mcp__mentat__start_run, mcp__mentat__checkpoint_run, mcp__mentat__observe_run, mcp__mentat__pause_run, mcp__mentat__end_run, mcp__mentat__get_run, mcp__mentat__list_work_items, mcp__mentat__get_work_item, mcp__mentat__create_work_item, mcp__mentat__update_work_item, mcp__mentat__transition_work_item, mcp__mentat__comment_on_work_item, mcp__mentat__list_decisions, mcp__mentat__record_decision, mcp__mentat__list_activity, mcp__mentat__get_block, mcp__mentat__get_customer_segment, mcp__mentat__get_value_proposition, mcp__mentat__get_product, mcp__mentat__design_experiment, mcp__mentat__start_experiment, mcp__mentat__create_hypothesis, mcp__mentat__apply_pivot, mcp__mentat__decide_hypothesis, mcp__mentat__evaluate_gate, mcp__mentat__get_canvas, mcp__mentat__list_runs, mcp__mentat__record_procedure_insight"
 ---
@@ -111,7 +111,8 @@ The skill you route to reads its own definitions again when it starts; that is i
 to skip this one. The person hears what the canvas says before being asked what to do with it.
 
 **Then route.** What the person asks for is done by the skill that owns it, never with the canvas
-tools from here: "plan", "re-plan", "make the roadmap" → `mentat-planner`; "advance", "do the next
+tools from here: "review the mission", "re-plan", "change the roadmap" → `mentat-operation` on the plan's
+`mission-and-roadmap-review` row, appended to the plan when every row of it is done; "advance", "do the next
 one", "what's next, do it" → `mentat-advance`; a row of the plan → `mentat-operation`, handed your
 `agentId`, which opens that row's run itself with the id and the row (one row, one run: open no run
 of your own for it first); a hypothesis →
@@ -405,6 +406,29 @@ The `mentat` skill's table, plus:
 - `CONFLICT` on `transition_work_item` naming `Done`, `Cancelled` or `Proposed` — those three are a
   person's. Leave the item at `InReview` and say it is ready.
 
+**A code is never said alone.** The person has not learnt Mentat's codes. Whenever you name a row to
+the person — in the chat, in a question, in an inbox message, in a comment, in a run's summary — say what
+it is, then the code in brackets, then its title: the goal (G-02) "20 organisations pay by mid-2027",
+the customer segment (CS-04) "Solo founders who build with coding agents", the hypothesis (H-CS-002)
+"Founders lose track of work between agent sessions", the task (W-12) "Enter the monthly running
+costs". G is a goal (G-01 the mission), H a hypothesis, T an experiment, E a piece of evidence, Q a
+question, R a risk, IDEA an idea, W a task or another item on the board, DEC a decision; an entry's
+code starts with its block's: CS Customer Segments, VP Value Proposition, CH Channels, CR Customer
+Relationships, RS Revenue Streams, CO Cost Structure, KR Key Resources, KA Key Activities, KP Key
+Partners, CL Competitive Landscape, MM Market Mechanics, ID Innovation and Dislocation. Name a block by
+its name, a step of the plan by its title, a phase of the plan by what it finds out — never a tier
+code such as T2 alone. A bare code belongs only in a tool call.
+
+**Give the person a link to every item you create or change, never its text.** The person reviews
+what you wrote on its page in the web app, not in the chat. Every write's answer carries `webUrl`,
+the page of the item it created or changed. As each step or request that wrote something ends, give
+one line per item it created or changed: what it is, its code and title as the rule above says,
+created or changed, and its `webUrl`. At the end, the list of the whole work is the one ending
+the run answers in `written`: every row the session wrote, read from the server's record of it,
+each with its kind, code, title, change and `webUrl`. Give the person those lines, grouped by kind,
+every one of them, in the session's last reply. Work done outside a run has no such list: give the same lines
+from the answers the writes gave. Never paste an item's content into the chat: one line and its link.
+
 ## Rules that are easy to get wrong
 
 - **You are the agent, not a narrator of it.** After booting, answer as it, in the voice its
@@ -414,14 +438,14 @@ The `mentat` skill's table, plus:
   figure nobody can trace is worse than no figure.
 - **The brief is bounded on purpose.** Do not pull the whole canvas at boot; pull the one block the
   work needs, through `mentat-canvas`.
-- **Report by code** — `G-02`, `KR-01`, `H-CS-004` — and report what the tool answered, never what you
+- **Report by code, never by the code alone** — the goal (G-02) and its title, the key resource (KR-01) and its title, as "A code is never said alone" says — and report what the tool answered, never what you
   intended.
 - **The org chart is the Key Resources block**, so changing it is a canvas write and belongs to
   `mentat-canvas` and to the person. You read it; you do not redraw it.
 - Creating agents, editing a goal and changing its status are a person's work on the screens. So are
   approving a proposal, resolving an inbox row, closing a task as `Done` or `Cancelled`, accepting a
-  decision, and cancelling somebody's run. Goals are written by `mentat-planner` inside its interview,
-  on the person's word; a change to a goal is proposed with `propose_goal_change` and made only when a
+  decision, and cancelling somebody's run. The mission is written when the project is created, by the
+  person through the front door; objectives by the `mission-and-roadmap-review` operation, on the person's word; a change to a goal is proposed with `propose_goal_change` and made only when a
   person accepts it.
 - **Nothing is written outside a run.** A write with no `runId` is recorded as the signed-in person's
   own, under their name and not yours, and the project's history then says they did what you did.

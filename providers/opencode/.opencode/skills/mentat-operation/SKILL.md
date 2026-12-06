@@ -226,7 +226,8 @@ same `overview`. A procedure whose instructions start "Existing business:" is do
    revisitOperationIds?, usage?, inShortReadings?)`. The summary is the paragraph the next run reads first: what was
    written, by code; what was decided; what waits. A run that could not be carried out at all —
    nothing written, the reason outside the canvas — is `outcome: "Failed"` with the reason, at any
-   level.
+   level. Its answer's `written` lists every row the run wrote, each with its `webUrl`: the list the
+   report gives the person.
 9. **Report, then the blockers.** The row's new status and its item, the rows right after it
    (`get_roadmap` with the row's position as `fromPosition`), the codes written, the hypotheses
    raised, the experiments designed, the goals sent to review, the rows the project goes back to, if
@@ -365,6 +366,36 @@ writes to other skills — the beliefs nobody wrote to `mentat-hypothesis`, the 
 each of its five steps is in [reference/running-a-row.md](reference/running-a-row.md), "The mapping
 operation"; read it before its first step.
 
+## The mission and roadmap review
+
+`mission-and-roadmap-review` is a `Checkpoint` operation with one step, `P.P1` "Review the mission and the roadmap", which
+always asks the founder. It runs at any stage, wherever the plan places it and as often as the person asks, and
+depends on no other operation: it works from what the canvas holds when it starts. Its writes are goals and rows of
+the plan, never the canvas:
+
+- **Goals.** Show every goal with its code, title, what it counts, unit, target, at least or at most, deadline,
+  latest reading with its date, and whether it is met (`list_goals`). A new objective is
+  `create_goal(projectId, parentGoalId: <the mission>, title, metric, deadline, runId)`. A goal that exists, the
+  mission included, changes only through `propose_goal_change`, which the person accepts on the decisions tab. A
+  reading is `record_goal_measurement`, only from a figure the canvas holds, with its date and source. With no
+  mission at all, ask for it first — where the business wants to be, and by when — and write it with
+  `create_goal` and no parent.
+- **The roadmap**, only on the person's word, each with its reason: `skip_roadmap_item`, `place_roadmap_item`,
+  `set_roadmap_tier_date`, `annotate_roadmap_item`, a task for the person under the step that needs it
+  (`create_work_item`, after `list_work_items` shows it is not on the board), and `link_to_goal` for a step that
+  serves an objective. Taking a skip back is the person's, on the plan's screen.
+- **Projections.** With only an idea on the canvas, every objective is called a projection, in that word, with
+  what it rests on and that the next review refines it.
+- **Refined as blocks fill.** Each review reads what was written since the last one: a projection a finding now
+  answers is firmed up, and each newly filled block (the beachhead's size, revenue streams, channels, relationships,
+  costs) gets the objective it allows, proposed with the finding it rests on.
+- **Asked for again.** The person asks for a review and every row of it on the plan is done:
+  `append_roadmap_operation(projectId, roadmapVersion, operationDefinitionId, tier: <the tier the project stands
+  at>, runId)` on their word, then run the new row.
+
+Nothing is written before the person answers the step's question: in a session, print the whole proposal, then ask;
+unattended, the question goes to the inbox as every step's question does, and the run pauses on it.
+
 ## Drawing a picture
 
 A step that draws a picture — the persona's, a napkin sketch, a use case's visual, a product's
@@ -493,6 +524,29 @@ The `mentat` skill's table and `mentat-canvas`'s, plus:
   moves with its run": the item follows this run; leave it.
 - `CONFLICT` naming `runId`: the run was ended or paused — by a person, or by the step's question you
   raised. Nothing was written. Say so and stop; do not open another run on the row unasked.
+
+**A code is never said alone.** The person has not learnt Mentat's codes. Whenever you name a row to
+the person — in the chat, in a question, in an inbox message, in a comment, in a run's summary — say what
+it is, then the code in brackets, then its title: the goal (G-02) "20 organisations pay by mid-2027",
+the customer segment (CS-04) "Solo founders who build with coding agents", the hypothesis (H-CS-002)
+"Founders lose track of work between agent sessions", the task (W-12) "Enter the monthly running
+costs". G is a goal (G-01 the mission), H a hypothesis, T an experiment, E a piece of evidence, Q a
+question, R a risk, IDEA an idea, W a task or another item on the board, DEC a decision; an entry's
+code starts with its block's: CS Customer Segments, VP Value Proposition, CH Channels, CR Customer
+Relationships, RS Revenue Streams, CO Cost Structure, KR Key Resources, KA Key Activities, KP Key
+Partners, CL Competitive Landscape, MM Market Mechanics, ID Innovation and Dislocation. Name a block by
+its name, a step of the plan by its title, a phase of the plan by what it finds out — never a tier
+code such as T2 alone. A bare code belongs only in a tool call.
+
+**Give the person a link to every item you create or change, never its text.** The person reviews
+what you wrote on its page in the web app, not in the chat. Every write's answer carries `webUrl`,
+the page of the item it created or changed. As each step or request that wrote something ends, give
+one line per item it created or changed: what it is, its code and title as the rule above says,
+created or changed, and its `webUrl`. At the end, the list of the whole work is the one ending
+the run answers in `written`: every row the session wrote, read from the server's record of it,
+each with its kind, code, title, change and `webUrl`. Give the person those lines, grouped by kind,
+every one of them, in the session's last reply. Work done outside a run has no such list: give the same lines
+from the answers the writes gave. Never paste an item's content into the chat: one line and its link.
 
 ## Rules that are easy to get wrong
 

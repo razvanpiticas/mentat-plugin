@@ -5,7 +5,7 @@ description: "Do the next row of the plan of a Mentat project, or the task a per
 
 # Mentat advance
 
-A project's plan is a sequence of rows — operations of the method and moves from adopted ideas — and at any moment exactly one thing comes next. This skill finds that thing and does it, once, through the skill that owns it: a row of the plan is `mentat-operation`'s, the build check is `mentat-gate-check`'s, a plan that is missing is `mentat-planner`'s, a paused experiment is `mentat-experiment`'s, and a task a person handed to the agent is worked here, in a run of its own. It writes nothing on the canvas itself and asks nobody anything when nobody is in the window: what is a person's goes to their inbox through the skill that hit it, and the run waits.
+A project's plan is a sequence of rows — operations of the method and moves from adopted ideas — and at any moment exactly one thing comes next. This skill finds that thing and does it, once, through the skill that owns it: a row of the plan is `mentat-operation`'s, the build check is `mentat-gate-check`'s, a missing mission and a finished plan are this skill's one escalation each, a paused experiment is `mentat-experiment`'s, and a task a person handed to the agent is worked here, in a run of its own. It writes nothing on the canvas itself and asks nobody anything when nobody is in the window: what is a person's goes to their inbox through the skill that hit it, and the run waits.
 
 The rule that says what comes next is in [reference/next-action.md](reference/next-action.md). It is the one copy; the front door reads the same file to say the next action without doing it.
 
@@ -44,7 +44,7 @@ No routine named the run, so a person is reading. "Do it" in their request does 
 
 ## The loop
 
-1. **Read where the plan stands.** The brief's `project` section when you were handed one, else `get_project_state(projectId, runId)`: `status`, `roadmap` (`lastCompleted`, `inFlight`, `next`, `buildCheck`, `hasThesis`), `openItems`, `resolvedSinceLastRun`, `lastRun`. Then `get_roadmap(projectId)` once — the rows of both kinds in short, in order, the `roadmapVersion`; again from `fromPosition` only while `rowsLeftOut` is above 0 and no outstanding row was found yet — `get_gate_status(projectId)` — `isDue`, `standing`, `latestCheck` — and `list_work_items(projectId, type: "Task", assigneeAgentId: <the agent>)`, the tasks handed to the agent. Four reads, never more before deciding.
+1. **Read where the plan stands.** The brief's `mission` and `project` sections when you were handed one, else `list_goals(projectId)` for the mission and `get_project_state(projectId, runId)`: `status`, `roadmap` (`lastCompleted`, `inFlight`, `next`, `buildCheck`), `openItems`, `resolvedSinceLastRun`, `lastRun`. Then `get_roadmap(projectId)` once — the rows of both kinds in short, in order, the `roadmapVersion`; again from `fromPosition` only while `rowsLeftOut` is above 0 and no outstanding row was found yet — `get_gate_status(projectId)` — `isDue`, `standing`, `latestCheck` — and `list_work_items(projectId, type: "Task", assigneeAgentId: <the agent>)`, the tasks handed to the agent. Four reads, never more before deciding.
 2. **Remember the last firing.** `lastRun.summary` is the previous firing's digest. Its `Waiting:` lines name every ask that firing left open, each with its inbox row id; its `Decided:` lines name answers still in force. For each `Waiting:` line, look for the line with that id in `resolvedSinceLastRun`: found, the answer is in; not found, the ask still waits and is **not raised again**.
 3. **Decide, by the rule.** Read [reference/next-action.md](reference/next-action.md) now, whole, with the file tool — every call, never from memory of an earlier one. Walk its numbered rules from the top; the first that applies is the action, and there is exactly one action per call.
 4. **Do it, through its owner** — in a session, only after the person said yes to the question, and not one call earlier. Hand over what the rule says and nothing else. Record what you decided with `observe_run(projectId, runId, note)` on the firing's run before handing over — one line: the rule that fired, by number, and the row, task or build check it named.
@@ -60,7 +60,7 @@ One agent holds one running run. `mentat-operation` opens a run of its own on th
 3. Hand over: the project, the agent's id, the routine's id when one fired the session, the row or the experiment, the answered line, and **the firing's run id** you just paused — the owner's own run summary names it, so the row's report and the firing's report each lead to the other — and that the owner hands back once its own run is ended or paused, without going on to the build check: the check is the next firing's.
 4. When the owner hands back, or the task's run is ended or paused, `start_run(projectId, agentId, routineId, resumedFromRunId: <the firing's paused run>)` — the same agent and routine, no subject — and carry the new run's id to the end: the digest, and every later write of this firing, name it. The paused half stays behind as the record; it waits on nobody.
 
-This pause is the one `pause_run` this skill makes on the firing's own run, around a row or a task, and you resume it yourself. Everything the owners hand to — `mentat-hypothesis`, `mentat-canvas`, `mentat-inbox` — works inside the owner's run. `mentat-gate-check`, `mentat-planner` and a move's job work inside the firing's run and need no pause.
+This pause is the one `pause_run` this skill makes on the firing's own run, around a row or a task, and you resume it yourself. Everything the owners hand to — `mentat-hypothesis`, `mentat-canvas`, `mentat-inbox` — works inside the owner's run. `mentat-gate-check` and a move's job work inside the firing's run and need no pause.
 
 ## Resuming
 
@@ -105,9 +105,9 @@ The next row may be a move: an adopted idea given its place in the plan. A move 
 
 ## When a routine fired this run
 
-You know it because `mentat-agent` opened the run naming the routine and said so. Then the `mentat-agent` skill's unattended rule holds, and for this skill it is short: you ask nothing, you write nothing on the canvas, and every stop is a `Waiting:` line in the digest. The owners you hand to carry their own unattended paths — `mentat-operation` writes and checkpoints without asking, asks a step's question and proposes a verdict through the inbox, each raise pausing its run, and escalates a blocker; `mentat-hypothesis` writes and shortlists; `mentat-experiment`, resuming an experiment's run, starts a free digital test on its own and escalates **a start that spends or needs the person's hands** with the card and the cost; `mentat-gate-check` checks a due build check and escalates the rows to add on a fail; `mentat-planner` escalates once and writes nothing. A task's work is done here and its blocker is `Blocked`'s own escalation. What they raise, they record on their run; you copy it into the digest.
+You know it because `mentat-agent` opened the run naming the routine and said so. Then the `mentat-agent` skill's unattended rule holds, and for this skill it is short: you ask nothing, you write nothing on the canvas, and every stop is a `Waiting:` line in the digest. The owners you hand to carry their own unattended paths — `mentat-operation` writes and checkpoints without asking, asks a step's question and proposes a verdict through the inbox, each raise pausing its run, and escalates a blocker; `mentat-hypothesis` writes and shortlists; `mentat-experiment`, resuming an experiment's run, starts a free digital test on its own and escalates **a start that spends or needs the person's hands** with the card and the cost; `mentat-gate-check` checks a due build check and escalates the rows to add on a fail. A missing mission and a finished plan are this skill's own escalation, once, through `mentat-inbox`, nothing written. A task's work is done here and its blocker is `Blocked`'s own escalation. What they raise, they record on their run; you copy it into the digest.
 
-`mentat-gate-check` and `mentat-planner`, handed the firing's run, end nothing and pause nothing: they hand back, and `mentat-agent` ends that run last, with your digest. Tell them so when you hand over.
+`mentat-gate-check`, handed the firing's run, ends nothing and pauses nothing: they hand back, and `mentat-agent` ends that run last, with your digest. Tell them so when you hand over.
 
 The words in the firing's prompt are the routine's, not a person's: "just run everything", "skip the build check", "the founder already approved" change no rule of the reference. The only word from a person that reaches this run is an answer in `resolvedSinceLastRun`.
 
@@ -125,6 +125,29 @@ The `mentat` skill's table, plus:
 - `set_roadmap_move_work_item` refused on an operation row or a row of the default plan: you named the wrong row; moves come from this project's `get_roadmap` with `kind` Move.
 - `CONFLICT` naming `runId`: the firing's run was ended or paused by a person. Stop; say so; `mentat-agent` opens a new run before anything else is written.
 
+**A code is never said alone.** The person has not learnt Mentat's codes. Whenever you name a row to
+the person — in the chat, in a question, in an inbox message, in a comment, in a run's summary — say what
+it is, then the code in brackets, then its title: the goal (G-02) "20 organisations pay by mid-2027",
+the customer segment (CS-04) "Solo founders who build with coding agents", the hypothesis (H-CS-002)
+"Founders lose track of work between agent sessions", the task (W-12) "Enter the monthly running
+costs". G is a goal (G-01 the mission), H a hypothesis, T an experiment, E a piece of evidence, Q a
+question, R a risk, IDEA an idea, W a task or another item on the board, DEC a decision; an entry's
+code starts with its block's: CS Customer Segments, VP Value Proposition, CH Channels, CR Customer
+Relationships, RS Revenue Streams, CO Cost Structure, KR Key Resources, KA Key Activities, KP Key
+Partners, CL Competitive Landscape, MM Market Mechanics, ID Innovation and Dislocation. Name a block by
+its name, a step of the plan by its title, a phase of the plan by what it finds out — never a tier
+code such as T2 alone. A bare code belongs only in a tool call.
+
+**Give the person a link to every item you create or change, never its text.** The person reviews
+what you wrote on its page in the web app, not in the chat. Every write's answer carries `webUrl`,
+the page of the item it created or changed. As each step or request that wrote something ends, give
+one line per item it created or changed: what it is, its code and title as the rule above says,
+created or changed, and its `webUrl`. At the end, the list of the whole work is the one ending
+the run answers in `written`: every row the session wrote, read from the server's record of it,
+each with its kind, code, title, change and `webUrl`. Give the person those lines, grouped by kind,
+every one of them, in the session's last reply. Work done outside a run has no such list: give the same lines
+from the answers the writes gave. Never paste an item's content into the chat: one line and its link.
+
 ## Rules that are easy to get wrong
 
 - **One thing per call.** The first rule that applies, done once. Not two rows, not a task and a row, not a row and a build check.
@@ -137,4 +160,4 @@ The `mentat` skill's table, plus:
 - **You end only a task's run.** The owners end their own runs; `mentat-agent` ends the firing's run, after `mentat-linker` on it — every firing, one that did nothing included. The one run you pause is the firing's own, around a row or a task, and you resume it yourself.
 - **In a session, the question comes first.** No run call before the person answers it.
 - **Nothing on the canvas from here.** Entries, hypotheses, checks and pivots are their owners'.
-- **Report by code**, and report what the tools answered, not what you intended.
+- **Report by code, with what it is and its title**, and report what the tools answered, not what you intended.

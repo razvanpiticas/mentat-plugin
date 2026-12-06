@@ -118,7 +118,7 @@ unit, which is what the refusal says when you try.
 
 ## What you may not do
 
-Creating a goal outside the planner's interview, editing one, assigning its owner and moving it along
+Creating a goal outside the mission set at a project's creation and the mission and roadmap review, editing one, assigning its owner and moving it along
 its status are the person's work on the goals screen; update_goal and set_goal_status are refused to
 an agent, and set_goal_status refuses `Abandoned` to everybody. Accepting a decision is the person's, your own proposal included. You read goals, you measure
 them, you put work behind them, you draw what they rest on, and you propose their changes.

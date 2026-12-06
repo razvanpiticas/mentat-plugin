@@ -2,7 +2,7 @@
 name: "mentat-operation"
 description: "Run one operation of a Mentat project's plan end to end — read its package and what its description says to read first, follow its steps in order, ask the founder where a step asks them, write what the steps produce on the canvas or on the project's idea inside a run, checkpoint after every step, send the project back to earlier operations where a step or the ending says so, say which goals a step changed what they rest on and ask before proposing a change to them, hand the entries an Experiment operation names to the hypothesis skill, design the experiments of the mapping operation through the experiment skill, end with a verdict only where the operation's level asks for one, and hand to the gate check when the last row below the build is done. Use when the person names a row of the plan, says \"run the next one\" or \"run the next operation\", or asks for an operation of the method to be done; and when the heartbeat routine advances the plan. A person's request for a row reaches it through mentat-agent, which boots the agent the row's run is recorded under."
 argument-hint: "<project name or id> <row slug, position or \"next\">"
-allowed-tools: "mcp__mentat__server_info, mcp__mentat__list_projects, mcp__mentat__get_project, mcp__mentat__get_project_state, mcp__mentat__get_roadmap, mcp__mentat__get_operation_package, mcp__mentat__get_operation_definition, mcp__mentat__get_gate_status, mcp__mentat__get_block, mcp__mentat__get_canvas, mcp__mentat__get_hypothesis, mcp__mentat__start_run, mcp__mentat__checkpoint_run, mcp__mentat__observe_run, mcp__mentat__pause_run, mcp__mentat__end_run, mcp__mentat__get_run, mcp__mentat__list_runs, mcp__mentat__add_entry, mcp__mentat__update_entry, mcp__mentat__choose_beachhead, mcp__mentat__create_hypothesis, mcp__mentat__update_hypothesis, mcp__mentat__add_question, mcp__mentat__add_what_was_learned, mcp__mentat__create_work_item, mcp__mentat__add_risk, mcp__mentat__list_goals, mcp__mentat__propose_goal_change, mcp__mentat__record_operation_insight, mcp__mentat__record_procedure_insight, mcp__mentat__list_insights, mcp__mentat__get_insight, mcp__mentat__supersede_insight, mcp__mentat__boot_agent, mcp__mentat__raise_escalation, mcp__mentat__get_ideation, mcp__mentat__get_customer_segment, mcp__mentat__get_value_proposition, mcp__mentat__get_product, mcp__mentat__get_entry, mcp__mentat__rate_customer_segment, mcp__mentat__describe_end_user, mcp__mentat__write_persona, mcp__mentat__connect_value_map_entry, mcp__mentat__request_picture_upload, mcp__mentat__get_procedure, mcp__mentat__retire_entry, mcp__mentat__rerank_entries, mcp__mentat__set_customer_segment_state, mcp__mentat__split_customer_segment, mcp__mentat__test_market_conditions, mcp__mentat__write_comparison, mcp__mentat__write_gathering_places, mcp__mentat__write_customers_today, mcp__mentat__write_total_addressable_market, mcp__mentat__write_turned_away_segments, mcp__mentat__write_adjacent_markets, mcp__mentat__write_purchasing_criteria, mcp__mentat__write_gaps, mcp__mentat__score_high_value_job, mcp__mentat__remove_picture, mcp__mentat__add_idea, mcp__mentat__update_idea, mcp__mentat__move_end_user_profile, mcp__mentat__aim_value_proposition, mcp__mentat__disconnect_value_map_entry, mcp__mentat__add_what_they_use_today, mcp__mentat__reach_fit, mcp__mentat__add_our_business_as_it_is_today, mcp__mentat__write_concept, mcp__mentat__write_use_case, mcp__mentat__draw_product, mcp__mentat__quantify_value_proposition, mcp__mentat__write_promise, mcp__mentat__write_landing_page_copy, mcp__mentat__get_landing_page_document, mcp__mentat__get_competitor_record, mcp__mentat__promote_to_competitive_position, mcp__mentat__write_top_item_coverages, mcp__mentat__record_competitor_observation, mcp__mentat__read_the_field, mcp__mentat__draw_strategy_canvas, mcp__mentat__correct_strategy_canvas_score, mcp__mentat__read_strategy_canvas_lead, mcp__mentat__make_core, mcp__mentat__lock_core, mcp__mentat__write_starting_point, mcp__mentat__add_ideation_candidate, mcp__mentat__update_ideation_candidate, mcp__mentat__drop_ideation_candidate, mcp__mentat__add_ideation_signal, mcp__mentat__update_ideation_signal, mcp__mentat__propose_ideation_revision, Bash(curl -sS -X PUT --data-binary *)"
+allowed-tools: "mcp__mentat__server_info, mcp__mentat__list_projects, mcp__mentat__get_project, mcp__mentat__get_project_state, mcp__mentat__get_roadmap, mcp__mentat__get_operation_package, mcp__mentat__get_operation_definition, mcp__mentat__get_gate_status, mcp__mentat__get_block, mcp__mentat__get_canvas, mcp__mentat__get_hypothesis, mcp__mentat__start_run, mcp__mentat__checkpoint_run, mcp__mentat__observe_run, mcp__mentat__pause_run, mcp__mentat__end_run, mcp__mentat__get_run, mcp__mentat__list_runs, mcp__mentat__add_entry, mcp__mentat__update_entry, mcp__mentat__choose_beachhead, mcp__mentat__create_hypothesis, mcp__mentat__update_hypothesis, mcp__mentat__add_question, mcp__mentat__add_what_was_learned, mcp__mentat__create_work_item, mcp__mentat__add_risk, mcp__mentat__list_goals, mcp__mentat__create_goal, mcp__mentat__propose_goal_change, mcp__mentat__record_goal_measurement, mcp__mentat__skip_roadmap_item, mcp__mentat__place_roadmap_item, mcp__mentat__set_roadmap_tier_date, mcp__mentat__annotate_roadmap_item, mcp__mentat__append_roadmap_operation, mcp__mentat__link_to_goal, mcp__mentat__list_work_items, mcp__mentat__record_operation_insight, mcp__mentat__record_procedure_insight, mcp__mentat__list_insights, mcp__mentat__get_insight, mcp__mentat__supersede_insight, mcp__mentat__boot_agent, mcp__mentat__raise_escalation, mcp__mentat__get_ideation, mcp__mentat__get_customer_segment, mcp__mentat__get_value_proposition, mcp__mentat__get_product, mcp__mentat__get_entry, mcp__mentat__rate_customer_segment, mcp__mentat__describe_end_user, mcp__mentat__write_persona, mcp__mentat__connect_value_map_entry, mcp__mentat__request_picture_upload, mcp__mentat__get_procedure, mcp__mentat__retire_entry, mcp__mentat__rerank_entries, mcp__mentat__set_customer_segment_state, mcp__mentat__split_customer_segment, mcp__mentat__test_market_conditions, mcp__mentat__write_comparison, mcp__mentat__write_gathering_places, mcp__mentat__write_customers_today, mcp__mentat__write_total_addressable_market, mcp__mentat__write_turned_away_segments, mcp__mentat__write_adjacent_markets, mcp__mentat__write_purchasing_criteria, mcp__mentat__write_gaps, mcp__mentat__score_high_value_job, mcp__mentat__remove_picture, mcp__mentat__add_idea, mcp__mentat__update_idea, mcp__mentat__move_end_user_profile, mcp__mentat__aim_value_proposition, mcp__mentat__disconnect_value_map_entry, mcp__mentat__add_what_they_use_today, mcp__mentat__reach_fit, mcp__mentat__add_our_business_as_it_is_today, mcp__mentat__write_concept, mcp__mentat__write_use_case, mcp__mentat__draw_product, mcp__mentat__quantify_value_proposition, mcp__mentat__write_promise, mcp__mentat__write_landing_page_copy, mcp__mentat__get_landing_page_document, mcp__mentat__get_competitor_record, mcp__mentat__promote_to_competitive_position, mcp__mentat__write_top_item_coverages, mcp__mentat__record_competitor_observation, mcp__mentat__read_the_field, mcp__mentat__draw_strategy_canvas, mcp__mentat__correct_strategy_canvas_score, mcp__mentat__read_strategy_canvas_lead, mcp__mentat__make_core, mcp__mentat__lock_core, mcp__mentat__write_starting_point, mcp__mentat__add_ideation_candidate, mcp__mentat__update_ideation_candidate, mcp__mentat__drop_ideation_candidate, mcp__mentat__add_ideation_signal, mcp__mentat__update_ideation_signal, mcp__mentat__propose_ideation_revision, Bash(curl -sS -X PUT --data-binary *)"
 ---
 
 # Mentat operation
@@ -228,7 +228,8 @@ same `overview`. A procedure whose instructions start "Existing business:" is do
    revisitOperationIds?, usage?, inShortReadings?)`. The summary is the paragraph the next run reads first: what was
    written, by code; what was decided; what waits. A run that could not be carried out at all —
    nothing written, the reason outside the canvas — is `outcome: "Failed"` with the reason, at any
-   level.
+   level. Its answer's `written` lists every row the run wrote, each with its `webUrl`: the list the
+   report gives the person.
 9. **Report, then the blockers.** The row's new status and its item, the rows right after it
    (`get_roadmap` with the row's position as `fromPosition`), the codes written, the hypotheses
    raised, the experiments designed, the goals sent to review, the rows the project goes back to, if
@@ -367,6 +368,36 @@ writes to other skills — the beliefs nobody wrote to `mentat-hypothesis`, the 
 each of its five steps is in [reference/running-a-row.md](reference/running-a-row.md), "The mapping
 operation"; read it before its first step.
 
+## The mission and roadmap review
+
+`mission-and-roadmap-review` is a `Checkpoint` operation with one step, `P.P1` "Review the mission and the roadmap", which
+always asks the founder. It runs at any stage, wherever the plan places it and as often as the person asks, and
+depends on no other operation: it works from what the canvas holds when it starts. Its writes are goals and rows of
+the plan, never the canvas:
+
+- **Goals.** Show every goal with its code, title, what it counts, unit, target, at least or at most, deadline,
+  latest reading with its date, and whether it is met (`list_goals`). A new objective is
+  `create_goal(projectId, parentGoalId: <the mission>, title, metric, deadline, runId)`. A goal that exists, the
+  mission included, changes only through `propose_goal_change`, which the person accepts on the decisions tab. A
+  reading is `record_goal_measurement`, only from a figure the canvas holds, with its date and source. With no
+  mission at all, ask for it first — where the business wants to be, and by when — and write it with
+  `create_goal` and no parent.
+- **The roadmap**, only on the person's word, each with its reason: `skip_roadmap_item`, `place_roadmap_item`,
+  `set_roadmap_tier_date`, `annotate_roadmap_item`, a task for the person under the step that needs it
+  (`create_work_item`, after `list_work_items` shows it is not on the board), and `link_to_goal` for a step that
+  serves an objective. Taking a skip back is the person's, on the plan's screen.
+- **Projections.** With only an idea on the canvas, every objective is called a projection, in that word, with
+  what it rests on and that the next review refines it.
+- **Refined as blocks fill.** Each review reads what was written since the last one: a projection a finding now
+  answers is firmed up, and each newly filled block (the beachhead's size, revenue streams, channels, relationships,
+  costs) gets the objective it allows, proposed with the finding it rests on.
+- **Asked for again.** The person asks for a review and every row of it on the plan is done:
+  `append_roadmap_operation(projectId, roadmapVersion, operationDefinitionId, tier: <the tier the project stands
+  at>, runId)` on their word, then run the new row.
+
+Nothing is written before the person answers the step's question: in a session, print the whole proposal, then ask;
+unattended, the question goes to the inbox as every step's question does, and the run pauses on it.
+
 ## Drawing a picture
 
 A step that draws a picture — the persona's, a napkin sketch, a use case's visual, a product's
@@ -495,6 +526,29 @@ The `mentat` skill's table and `mentat-canvas`'s, plus:
   moves with its run": the item follows this run; leave it.
 - `CONFLICT` naming `runId`: the run was ended or paused — by a person, or by the step's question you
   raised. Nothing was written. Say so and stop; do not open another run on the row unasked.
+
+**A code is never said alone.** The person has not learnt Mentat's codes. Whenever you name a row to
+the person — in the chat, in a question, in an inbox message, in a comment, in a run's summary — say what
+it is, then the code in brackets, then its title: the goal (G-02) "20 organisations pay by mid-2027",
+the customer segment (CS-04) "Solo founders who build with coding agents", the hypothesis (H-CS-002)
+"Founders lose track of work between agent sessions", the task (W-12) "Enter the monthly running
+costs". G is a goal (G-01 the mission), H a hypothesis, T an experiment, E a piece of evidence, Q a
+question, R a risk, IDEA an idea, W a task or another item on the board, DEC a decision; an entry's
+code starts with its block's: CS Customer Segments, VP Value Proposition, CH Channels, CR Customer
+Relationships, RS Revenue Streams, CO Cost Structure, KR Key Resources, KA Key Activities, KP Key
+Partners, CL Competitive Landscape, MM Market Mechanics, ID Innovation and Dislocation. Name a block by
+its name, a step of the plan by its title, a phase of the plan by what it finds out — never a tier
+code such as T2 alone. A bare code belongs only in a tool call.
+
+**Give the person a link to every item you create or change, never its text.** The person reviews
+what you wrote on its page in the web app, not in the chat. Every write's answer carries `webUrl`,
+the page of the item it created or changed. As each step or request that wrote something ends, give
+one line per item it created or changed: what it is, its code and title as the rule above says,
+created or changed, and its `webUrl`. At the end, the list of the whole work is the one ending
+the run answers in `written`: every row the session wrote, read from the server's record of it,
+each with its kind, code, title, change and `webUrl`. Give the person those lines, grouped by kind,
+every one of them, in the session's last reply. Work done outside a run has no such list: give the same lines
+from the answers the writes gave. Never paste an item's content into the chat: one line and its link.
 
 ## Rules that are easy to get wrong
 
