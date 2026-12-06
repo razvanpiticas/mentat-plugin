@@ -96,7 +96,10 @@ same `overview`. A procedure whose instructions start "Existing business:" is do
    said "next", or a routine fired this: the brief's `project.roadmap.next` (`boot_agent`,
    `get_project_state`) is the row; with no brief, `get_roadmap` and the first row that is
    `NotStarted`, `Paused`, `Failed` or `Cancelled`, read again from `fromPosition` one past the last
-   row's position while `rowsLeftOut` is above 0 and none is found. A `Skipped` row is not run: say
+   row's position while `rowsLeftOut` is above 0 and none is found. A row whose `publicationState` is
+   `ComingSoon` is not released: never run it, and when it is the first such row, or `roadmap.next` is
+   null with `roadmap.waitsForRelease` set, nothing is next — say the released part of the plan is done,
+   name what is coming, and stop. Why: nobody can run it until it is released. A `Skipped` row is not run: say
    why it was skipped, its `skipReason` on the row whole (`get_roadmap` with its `itemId`), and stop. In a session, when what they named matches no row or matches several: STOP and call the AskUserQuestion tool to clarify.
    Unattended, a row that cannot be resolved is a message through `mentat-inbox` naming what was
    asked and what was not found, then stop.
@@ -501,6 +504,11 @@ The `mentat` skill's table and `mentat-canvas`'s, plus:
   STOP and call the AskUserQuestion tool to clarify. `forcePastTheBuildCheck: true` is sent only on the person's word. Unattended,
   one escalation through `mentat-inbox` naming the gates and both ways forward — run what the build
   check names, or force the start — then stop; no run was opened.
+- `start_run`, `get_operation_package` or `append_roadmap_operation` "is coming soon: it is not
+  released yet": the operation is not released, and nothing forces past it. Say it is coming soon,
+  name it, and stop; never retry, never start or append another row in its place. Unattended, say it
+  in a message through `mentat-inbox` as well. Why: nobody can run it until it is released, and the
+  plan's next row waits for it.
 - `start_run` "is skipped on the roadmap": say the reason and stop; include_roadmap_item is the
   person's call. Unattended, that reason reaches the person as a message through `mentat-inbox`, not
   only in the reply.

@@ -82,7 +82,13 @@ you, and every `design_experiment`, `start_experiment` and write after them carr
    keywords. **Which hypotheses share an experiment**: only those the same people, in the same
    sitting, answer each — one round of interviews on the top job and the top pains — and only when
    the card gives evidence for every one's concern. Every other hypothesis gets its own.
-3. **Choose the card.** Handed one, it is that card; otherwise:
+3. **Choose the card.** Only a card whose `publicationState` is `Published` is chosen, whoever handed
+   it: a `ComingSoon` card is listed so the person knows it is coming, and is never recommended or
+   designed against — `design_experiment` and `recommend_experiment_definition` refuse it, saying it
+   is coming soon, and that refusal is never retried. A shortlisted card that is coming soon is
+   passed over like one whose requirement the project cannot meet; handed one, say it is coming soon
+   and choose from the shortlist's published cards. Handed a published one, it is that card;
+   otherwise:
    - **Attended, show the choice.** The shortlist's cards, two or three, side by side, one line each:
      name, run mode, evidence strength, cost, setup and run time, the capabilities it needs, why it
      fits this hypothesis, and what was already run with it here. Recommend one. A card that already

@@ -43,7 +43,11 @@ for a test. {When due: every row below the build is done, so the check can be re
    from them. When an operation to run is the mapping operation itself (`DesignsTheTests`), it is
    that one row, last, and no second one is added.
 3. **The ids.** `list_operation_definitions(projectId)` answers each operation's `id` by its `slug`:
-   that is the `operationDefinitionId` `append_roadmap_operation` takes.
+   that is the `operationDefinitionId` `append_roadmap_operation` takes. It also answers each one's
+   `publicationState`: an operation that is `ComingSoon` is never appended, because the append is
+   refused and nobody can run it. When the mapping operation is coming soon, no mapping row is added:
+   say so in the report, and the tests are designed one at a time through `mentat-experiment` until it
+   is released.
 4. **The tier.** Each row takes the tier of the row it runs again — `get_roadmap` with that row's
    position as `fromPosition`, the first row answered. The mapping row takes the tier of the last row
    before it, or, when it is the only one, the tier of the mapping row the gate named.

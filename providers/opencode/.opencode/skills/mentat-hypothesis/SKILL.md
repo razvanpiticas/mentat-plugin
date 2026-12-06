@@ -66,7 +66,8 @@ Here the run is handed to you when `mentat-agent`, `mentat-operation`, `mentat-g
    code is handed over, and the read carries the operation's `runId`, so it lands in the run's log
    before the step's checkpoint. Otherwise read it where every `Experiment` operation lists the steps it
    shares: `list_operation_definitions` with the project, any operation whose `validationLevel` is
-   `Experiment`, `get_operation_definition` on it, and in its `sharedSteps` the one named
+   `Experiment` and whose `publicationState` is `Published` (a `ComingSoon` one is refused when it is
+   opened, so it is never chosen), `get_operation_definition` on it, and in its `sharedSteps` the one named
    Hypothesise. Never type a code from memory. Read the step whole before anything else; its steps
    are what you do, and its words for the checks, the scores and the map are the words you use.
    When the organisation has taken its own copy, that is what you get.
@@ -141,10 +142,13 @@ Here the run is handed to you when `mentat-agent`, `mentat-operation`, `mentat-g
    procedure does or does not say.
 7. **Shortlist.** For each hypothesis to be tested — the ones the person picked attended, every one
    you wrote unattended: `list_experiment_definitions`
-   narrowed to its concern; `get_experiment_definition` on the few that look right, for what each
+   narrowed to its concern, and of it only the cards whose `publicationState` is `Published` — a
+   `ComingSoon` card is never shortlisted, because it cannot be designed against;
+   `get_experiment_definition` on the few that look right, for what each
    is best for, its requirements and its four ratings; then `recommend_experiment_definition` for
    the one or two the procedure's last step picks — cheapest and fastest first for a hypothesis
    with no evidence. A card the tool refuses produces evidence for another concern: choose again.
+   One it refuses as coming soon is not released: choose a published one, never retry it.
 8. **Hand on, or report.** Attended: say what was written by code, which existed already, what is
    shortlisted for each, and ask whether to test one now; "yes" hands the hypothesis and the card
    to the `mentat-experiment` skill with the run id and the version you hold. From an operation:

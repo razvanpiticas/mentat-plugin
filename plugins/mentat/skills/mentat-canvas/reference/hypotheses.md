@@ -53,6 +53,14 @@ test it, each with its evidence strength, cost, setup time and run time on a 1 t
 `withdraw_experiment_definition` takes it off. A card whose concerns do not include the
 hypothesis's is refused.
 
+Each card carries `publicationState`: `Published`, `ComingSoon`, or `Draft`, which only a platform
+administrator is shown. A `ComingSoon` card is listed so the person knows it is coming and is
+never recommended or designed against: `get_experiment_definition`,
+`recommend_experiment_definition` and `design_experiment` refuse it with a `CONFLICT` saying it is
+coming soon, which is never retried. A copy the organisation took carries the state of the card it
+copies; a card the organisation wrote is always `Published`. A customer's pairings
+(`recommendedPredecessorIds`, `recommendedSuccessorIds`) never name a draft.
+
 ## Statuses and the calls that move them
 
 | Status | Reached by |

@@ -58,6 +58,14 @@ or skipped is never overdue.
 
 A skipped row cannot be run. Put it back with `include_roadmap_item` first.
 
+## A row that is coming soon
+
+Every operation row carries `publicationState`, and every operation `list_operation_definitions` answers
+carries it too. `Published` is run like any other. `ComingSoon` is shown and is not released: its package,
+its definition, a run of it, a customisation of it and appending it are each refused, saying it is coming
+soon, and nothing forces past that. A `ComingSoon` operation is never chosen, appended or run; say it is
+coming soon and stop. A draft is never shown to a customer, and one named by its key is not found.
+
 ## Validation level decides whether a verdict is allowed
 
 Each operation definition carries one, and `get_operation_package` answers it before the run starts.

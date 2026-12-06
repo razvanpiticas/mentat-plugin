@@ -44,8 +44,9 @@ Here the run is handed to you by the skill that invoked you inside it.
 | approval of a job you proposed | nothing here | `create_work_item` raises the approval request itself | approves or rejects |
 | a ruling on a learning you drafted with proposed text | nothing here | recording it raises the review row itself | rules on the learning where it lives |
 | to say a job is stuck | nothing here | `transition_work_item` to `Blocked` raises the escalation itself | answers it |
+| to say an operation or experiment card was released | nothing here | the server puts one message in every portfolio itself, the first time the definition is published | reads it, opens the definition, acknowledges |
 
-If the shape is in the lower four rows, do not send a message or an escalation as well: two rows
+If the shape is in the lower five rows, do not send a message or an escalation as well: two rows
 about one thing is one row too many, and the person answers the first and wonders about the second.
 
 ## Sending a message
@@ -53,7 +54,9 @@ about one thing is one row too many, and the person answers the first and wonder
 1. One message says one thing. "Skipped two rows of the plan — no purchase prices yet", not
    "Update".
 2. Name the row it is about with `subjectKind` and `subjectId` when there is one — the person opens
-   the thing instead of searching for it. Both or neither.
+   the thing instead of searching for it. Both or neither. Never `OperationDefinitions` or
+   `ExperimentDefinitions`: a message about a definition is the server's release message, and no run
+   sends one.
 3. Name `recipientUserId` when one person owns the matter; leave it out to put it in front of
    everybody who may approve.
 4. `body` carries what happened, what it means, what you did about it, what you would do next if
@@ -132,6 +135,9 @@ run: `get_run` shows them under the step, the run that resumes carries them, and
 reads them there.
 
 A message never appears here: it is read, not answered, and acknowledging one tells you nothing.
+That holds for a release message too — "Released — Channel Selection", about the operation or card
+released. It is waiting for the person to read; you do not act on it, and a definition it names is
+open to the plan from the moment it was published, whether or not anybody has read the message.
 
 ## Reading a refusal
 

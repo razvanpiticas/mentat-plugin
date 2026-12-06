@@ -350,7 +350,8 @@ belongs.
 Changing the plan: `set_roadmap_thesis`, `place_roadmap_item` (one row to one position and one tier, in
 one call — every row after it is renumbered), `skip_roadmap_item` with a reason and
 `include_roadmap_item` to undo it, `annotate_roadmap_item`, `append_roadmap_operation` (an operation
-the plan already holds may go on it again), `add_roadmap_move` for an idea a person has adopted,
+the plan already holds may go on it again; one whose `publicationState` is `ComingSoon` is refused, so it
+is never chosen or appended), `add_roadmap_move` for an idea a person has adopted,
 `remove_roadmap_move`, `set_roadmap_tier_date` to give a tier a date or take it off.
 Each answers the plan in short from its first row with the version it produced; carry that into the next change.
 
@@ -358,7 +359,8 @@ Each answers the plan in short from its first row with the version it produced; 
 
 1. `get_operation_package` with the row's id, or with `operationSlug` when the operation is named by
    its slug: a slug the plan does not hold, a retired one among them, is refused naming the
-   operations it does hold. It answers the package in short, as this project has it: the description
+   operations it does hold, and the package of a `ComingSoon` row is refused, saying it is coming soon:
+   it is never run ([A row that is coming soon](reference/roadmap-and-runs.md#a-row-that-is-coming-soon)). It answers the package in short, as this project has it: the description
    (in parts when `definition.descriptionParts` is above 1, each read with `descriptionPart`), the
    procedures in order with their ids and what each asks the founder but not their instructions, the
    places on the canvas or the idea the operation writes to, the operations it goes back to, on an
