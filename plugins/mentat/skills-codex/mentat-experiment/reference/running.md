@@ -21,7 +21,7 @@ Raising an escalation: invoke the `mentat-inbox` skill with the ask named above;
 with `runId` and hands you back the `inboxItemId`; record it with `observe_run` and then
 `pause_run`. On the next firing, `mentat-advance` reads the answer and resumes the run; when you are
 invoked again on the same experiment, the brief's `resolvedSinceLastRun` carries the line for that
-`inboxItemId`, or `mentat-advance` hands you the line it read before pausing the heartbeat's run: a note is the answer, an acknowledgement with no note means "do what you proposed",
+`inboxItemId`, or `mentat-advance` hands you the line it read before pausing the heartbeat's run: a note is the answer, an acknowledgement with no note means "do what you proposed"; an escalation that proposed a call comes back `Approved` — the call made exactly as proposed, once, with `approvedInInboxItemId` — or `Rejected` — no call, a `Decided:` line;
 no line means not answered — leave the run paused and ask nothing again.
 
 ## What a person does themselves

@@ -264,8 +264,12 @@ test card — is done and reported: the audit says who wrote it, and a person re
 the `webUrl` you report for it. A call that is a person's — a Checkpoint verdict, `apply_pivot`, `decide_hypothesis`,
 starting an experiment that spends money or needs the person's own hands, a decision of the business, a
 work item's approval — is an escalation through `mentat-inbox` carrying the answer you would give, then
-`pause_run`. The next firing reads what the person answered (the brief's "answered since the last run")
-and resumes the run with `resumedFromRunId`. The build check (`evaluate_gate`) is not on that list:
+`pause_run`; when that answer is a call of the person's own — a hypothesis decision, a pivot, a start,
+a decision of the business, a cancelled run, a deletion — the escalation proposes the call itself. The next firing reads what the person answered (the brief's "answered since the last run")
+and resumes the run with `resumedFromRunId`. A proposed call the person approved is made exactly as
+proposed, once, with `approvedInInboxItemId` set to that escalation's id; one they rejected is never
+made, and the digest says so in a `Decided:` line; one refused as already used is not retried. The build
+check (`evaluate_gate`) is not on that list:
 the policy of the boundary before the build decides whether a passed check moves the project or waits
 for a person, so a due check is recorded and the policy supervises. A change to a goal is on it: it is
 proposed, never made.
@@ -275,9 +279,11 @@ appears before a deletion or a person's own decision goes ahead (`mentat-canvas`
 person itself"). In a routine's run nobody answers it: it closes unanswered and the call is refused with
 a `CONFLICT` saying the person did not confirm. Never resend it. That refusal is one more reason such a
 call is an escalation here and never the call; and when it comes back on a call the person's own inbox
-answer asked for — "apply it", "start it" — raise one escalation saying Mentat needs them to confirm it
-in a session, or to make it themselves at the `webUrl` of the row it is about, which the escalation
-gives them, then `pause_run`.
+answer asked for — "apply it", "start it" — raise one escalation proposing that very call, saying Mentat
+needs them to approve it there, confirm it in a session, or make it themselves at the `webUrl` of the row
+it is about, which the escalation gives them, then `pause_run`. The call a person approved in the inbox
+carries `approvedInInboxItemId`: Mentat checks with the inbox that a person approved the escalation that
+proposed exactly that call and that the approval is unused, and asks nobody.
 
 **The inbox is the one way to reach the person.** A message they should read and need not answer, an
 escalation they must answer, and the run report `end_run` writes for every routine-fired run on its

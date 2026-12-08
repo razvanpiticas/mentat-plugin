@@ -45,4 +45,4 @@ Access is granted on Mentat's own roles screen, per tenant: `mcp:tools.read` and
 Reads working while writes answer 403 means the write permission has not been granted, or the
 token predates the grant.
 
-Version 0.7.14+de7333a407bb.
+Version 0.7.14+3b3069f27db7.

@@ -179,12 +179,14 @@ in the reply:
   `append_roadmap_operation` is never called in this run. The next firing that finds the answer —
   "add the rows", or acknowledged with no note — adds exactly the rows the escalation proposed, as
   step 6 says; a note says otherwise and is done as it says.
-- **A pivot** is applied only on a note that says "apply {pivot} to {tier}": `apply_pivot` with that
-  pivot and that tier, and nothing else. A bare acknowledgement never applies one. On a client that can
-  show it, Mentat asks the person to confirm the pivot itself, and in this run nobody answers: a
-  `CONFLICT` saying the person did not confirm is not retried — raise one escalation saying the pivot
-  their note asked for waits for them to confirm it in a session or on the plan, at the build check's
-  `webUrl`, which the escalation gives them.
+- **A pivot** is never applied from the build check's escalation. A note on it naming a pivot is
+  proposed back: `list_pivot_definitions` for its id, `get_roadmap` for the version, then one escalation
+  through `mentat-inbox`, "A pivot", proposing the call — `apply_pivot` with that pivot, that tier and
+  the person's words as notes — which also says the person may confirm it in a session or on the plan,
+  at the build check's `webUrl`, which the escalation gives them. A later firing that finds it
+  `Approved` calls `apply_pivot` exactly as proposed, once, with `approvedInInboxItemId` — the person's
+  Approve is their word, no note needed; `Rejected`, nothing is applied and the digest says so under
+  `Decided:`.
 - Nothing is recorded as an insight; `end_run`'s digest is the report.
 
 **This escalation ends the run, it does not pause it.** Record the `inboxItemId` `mentat-inbox` hands
@@ -225,7 +227,11 @@ The `mentat` skill's table and `mentat-canvas`'s, plus:
   `mentat-canvas`'s `reference/roadmap-and-runs.md`.
 - `apply_pivot` `CONFLICT` saying the person did not confirm: they declined Mentat's own dialog for the
   pivot, or it was closed unanswered. Nothing changed; never resend it unchanged. In a session, ask them
-  in the chat which pivot, if any; from a routine, the escalation in the unattended rule above.
+  in the chat which pivot, if any; from a routine, the escalation proposing it in the unattended rule
+  above.
+- `apply_pivot` with `approvedInInboxItemId` refused — the escalation proposed another call, is not
+  answered, was rejected or only acknowledged, or its approval was already used: never resend it;
+  `mentat-canvas`'s table says what each means.
 - `CONFLICT` naming `runId`: the run was ended or paused by a person; stop and say so.
 
 **A code is never said alone.** The person has not learnt Mentat's codes. Whenever you name a row to

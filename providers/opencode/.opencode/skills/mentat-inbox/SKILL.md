@@ -37,6 +37,7 @@ Here the run is handed to you by the skill that invoked you inside it.
 | --- | --- | --- | --- |
 | to tell them something that needs no answer | a message | `send_message` | reads it, presses Acknowledge |
 | an answer before the run can go on | an escalation | `raise_escalation`, then the caller pauses the run | answers with a note, or acknowledges — which means "do what you proposed" |
+| a call that is the person's — a hypothesis decision, a pivot, a start that spends, a decision of the business, a cancelled run, a deletion | an escalation proposing the call | `raise_escalation` with `proposedTool` and `proposedRequest`, then the caller pauses the run | presses Approve or Reject, with a note if they like; Approved, a later run makes exactly that call, once |
 | the founder's answer to a step that asks them | a step's question | `raise_escalation` with the step's `procedureId`; the raise pauses the run | answers it in words, and the answer becomes the step's answer on the run |
 | to report what the run did | nothing here | the summary at end_run becomes the run report on its own | reads it in the morning |
 | approval of a job you proposed | nothing here | `create_work_item` raises the approval request itself | approves or rejects |
@@ -75,8 +76,8 @@ without anybody asking you back:
 - what you tried, and what the tools answered;
 - the options, each in one line;
 - **your proposed answer, last, in one sentence** — the person acknowledging without a note means
-  "do that", so an escalation with no proposal cannot be answered by a click. Do not raise one
-  without it.
+  "do that" (approving, on a call proposed below), so an escalation with no proposal cannot be answered
+  by a click. Do not raise one without it.
 
 **A row the body asks the person to act on is named with its link.** An experiment to start, a
 decision to accept, a goal to keep, a link to rule on: write that row's `webUrl` out in full beside
@@ -113,6 +114,16 @@ its subject, and the body its `reference/running-a-row.md` gives. The row's item
 review. Nothing is observed and nothing is paused after it: hand the `inboxItemId` and the row's
 `webUrl` back and stop.
 
+**A call that is the person's** is proposed whole. When the answer you would give is one of the
+person's own acts on the project — decide_hypothesis, apply_pivot, a start_experiment that spends
+or needs their hands, record_decision, cancel_run, a deletion or erase_persona — send the call
+itself beside `projectId` and `runId`: `proposedTool`, the tool's name, and `proposedRequest`, its
+`request` exactly as you will send it, without `approvedInInboxItemId`. Write the body as above; Mentat
+checks the call as the tool would and adds it at the end of the body as the person will approve it.
+The person answers it with Approve or Reject, not with an acknowledgement. Never with `procedureId` or
+`proposedVerdict`. Hand back the `inboxItemId`: the caller records it with `observe_run` and pauses the
+run.
+
 [reference/asks.md](reference/asks.md) has the body of each escalation a method skill raises under
 the unattended rule — a Checkpoint verdict, a goal to review, a start that spends, a hypothesis
 decision, a failed build check, a build row while the build is held, a decision of the business, a
@@ -128,12 +139,26 @@ or escalation a person answered since the asking party's last run — `inboxItem
 
 - Find the line whose `inboxItemId` the paused run recorded.
 - `resolution` `Acknowledged` with a `resolutionNote` → the note is the answer; do what it says,
-  even when it is not what you proposed.
-- `Acknowledged` with no note → do what you proposed. **One exception:** a pivot proposal. A pivot
-  regresses the tier and rewrites the plan, so a bare acknowledgement never applies one;
-  apply_pivot waits for a note saying "apply <pivot> to <tier>", or for the person applying it
-  themselves (`reference/asks.md`).
+  even when it is not what you proposed — but a call that is the person's only as the paragraph below
+  says.
+- `Acknowledged` with no note → do what you proposed. **One exception:** a pivot. A pivot regresses the
+  tier and rewrites the plan, so it is never applied from a plain escalation: a note naming one is
+  proposed back as the call itself ("A pivot", `reference/asks.md`), and applied only once that is
+  approved, or when the person applies it themselves.
 - No line → not answered yet. Leave the run paused; ask nothing again.
+
+**An escalation that proposed a call** (`proposedTool`) comes back `Approved` or `Rejected`:
+
+- `Approved` → make **exactly that call**, once — the same tool, the same arguments — with
+  `approvedInInboxItemId` set to the line's `inboxItemId`; only `canvasVersion`, `roadmapVersion` and
+  `runId` are the current ones. Mentat checks with the inbox that a person approved it, that its
+  approval is unused and that it proposed this very call, and makes it without asking anybody. A pivot
+  needs no note: the person's Approve is their word. A note asking for a different call → that call is
+  not covered; raise one new escalation proposing it.
+- `Rejected` → no call, now or later, and nothing asked again. Write one `Decided:` line in the digest:
+  the call, rejected, and the person's note when there is one.
+- Refused saying the approval was already used → a call carrying it went ahead before. Do not retry
+  it; when the act is still wanted, one new escalation proposing it.
 
 A step's question comes back `Answered`, with the founder's words. They are the step's answer on the
 run: `get_run` shows them under the step, the run that resumes carries them, and `mentat-operation`
@@ -154,6 +179,12 @@ open to the plan from the moment it was published, whether or not anybody has re
   portfolio is the project's own, as `get_project` answers it.
 - `CONFLICT` naming `runId` — the run was ended or paused by a person. Nothing was filed. Stop; the
   skill that called you opens a new run before anything else is written.
+- `INVALID_ARGUMENT` naming `proposedTool` — not one of the person's acts the inbox approves (the
+  refusal lists them), or a call that needs nobody: make that one yourself. Nothing was filed.
+- `INVALID_ARGUMENT` naming `proposedRequest` or `projectId` — the request does not read as that tool's,
+  carries an approval already, or is on another project than the escalation. Nothing was filed.
+- A call carrying `approvedInInboxItemId` refused — rejected, not approved, already used, or another
+  call: `mentat-canvas`'s refusal table says what each means. Never resend it unchanged.
 
 **A code is never said alone.** The person has not learnt Mentat's codes. Whenever you name a row to
 the person — in the chat, in a question, in an inbox message, in a comment, in a run's summary — say what
@@ -201,6 +232,9 @@ in full.
   this is, never the wording of the prompt.
 - **No proposal, no escalation.** A question with no proposed answer cannot be answered by a
   click, and the morning's inbox is answered by clicks.
+- **An approval is one call, made once.** The person approves the call the escalation proposed, as it
+  is written in its body. Another outcome, another tier or other words is another call and another
+  escalation; and once a call made with the approval succeeded, the approval is spent.
 - **Never re-ask.** One question, one row, one answer. The run waits.
 - **Nothing but the inbox.** No skill writes to Slack, email or a phone. When the inbox is
   forwarded somewhere later, that is the server's doing, and it changes nothing here.

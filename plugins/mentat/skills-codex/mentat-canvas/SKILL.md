@@ -428,6 +428,17 @@ cannot show it, nothing appears and the call goes through as sent.
 Your own ask stays. Propose the call in the chat and make it only on the person's word, as every rule
 here says: on a client without the dialog it is the only guard there is.
 
+**Approved ahead of the call.** In a run a routine fired nobody can confirm, so the call is proposed instead:
+`raise_escalation` with `proposedTool` and `proposedRequest`, through `mentat-inbox`. The person
+answers it Approve or Reject. `Approved` → make the call exactly as proposed, once, with
+`approvedInInboxItemId` set to the escalation's id; only `canvasVersion`, `roadmapVersion` and `runId`
+are the current ones. Mentat checks with the inbox and asks nobody; the approval is spent by the first
+call it lets through that succeeds. `Rejected` → no call, and a `Decided:` line in the digest. Eleven
+take it: the six deletions, a goal's sent without `runId` because only a person deletes one,
+`decide_hypothesis`, `apply_pivot`, recording a decision of the business, `cancel_run` and
+`start_experiment`; a card
+change and a link verdict are never made from a run.
+
 When the organisation's plan refuses a call — it may not write, or search by meaning is off — Mentat may
 offer the person a link to the billing page. The call comes back on its own; if the plan still refuses
 it, you are answered with the usual refusal.
@@ -452,7 +463,22 @@ the recovery says rather than resending.
   without an answer. Nothing was changed. Do not resend it unchanged. With the person in the
   conversation, ask them in the chat what they want and call again only on their word. In a run a
   routine fired nobody is there to answer — every dialog closes unanswered — so raise one escalation
-  through the inbox (`mentat-inbox`) carrying the call you proposed, then `pause_run`.
+  through the inbox (`mentat-inbox`) proposing the call (`proposedTool`, `proposedRequest`), then
+  `pause_run`.
+- `CONFLICT` saying the escalation proposed a different call — the call carrying
+  `approvedInInboxItemId` is not the one the person approved. Make exactly the call proposed; for
+  another call, a new escalation proposing it. Never resend it unchanged.
+- `CONFLICT` saying the escalation is still waiting for a person — leave the run paused; ask nothing
+  again.
+- `CONFLICT` saying a person rejected the escalation — no call, now or later. Write one `Decided:` line
+  in the digest saying it was rejected; ask nothing again.
+- `CONFLICT` saying the escalation was answered otherwise than Approved (an acknowledgement) — it
+  approves no call. Do not make it; when it is still wanted, one new escalation proposing it.
+- `CONFLICT` saying the approval was already used — a call carrying it went ahead before, and an
+  approval lets one call through. Do not retry; when the act is still wanted, one new escalation
+  proposing it.
+- `INVALID_ARGUMENT` naming `approvedInInboxItemId` — that escalation proposed no call, or is another
+  project's: send the id of the escalation that proposed this call.
 - `CONFLICT` saying the person's answer was given about a different call — the arguments changed after
   they answered. Call again with the arguments you mean; they are asked about exactly that call.
 - `CONFLICT` quoting a rule of the business model — the call is not allowed in the canvas's current

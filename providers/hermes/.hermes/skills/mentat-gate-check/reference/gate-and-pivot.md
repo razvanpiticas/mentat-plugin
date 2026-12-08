@@ -115,8 +115,16 @@ Body:
 
 The brief's "answered since the last run" carries the escalation and the person's note.
 Acknowledged with no note, or "add the rows" → step 6 of the loop, unattended, adding exactly the rows
-the body named, and the digest names the escalation they answer. A note that says "apply {pivot name} to {tier}" → `get_roadmap` for the version,
-`list_pivot_definitions` for the id by name, `apply_pivot` with that id, that tier, notes "Applied on
-the person's answer to escalation {id}", `runId`. Any other note is done as it says; a note that only
-declines adds nothing, and the digest says what was answered. A pivot is never applied on a bare
-acknowledgement: its words are only ever the person's.
+the body named, and the digest names the escalation they answer. A note that names a pivot → `get_roadmap` for the version,
+`list_pivot_definitions` for the id by name, then one escalation through `mentat-inbox`, "A pivot",
+proposing the call: `proposedTool` `apply_pivot`, `proposedRequest` with that id, that tier, the
+`roadmapVersion` and notes "Applied on the person's answer to escalation {id}: {their note}". It ends
+this firing's work on the build check. Any other note is done as it says; a note that only declines
+adds nothing, and the digest says what was answered.
+
+"A pivot" answered, a later firing: `Approved` → `apply_pivot` exactly as proposed, once, with the
+current `roadmapVersion`, `runId` and `approvedInInboxItemId` set to its id; the person's Approve is
+their word, with or without a note. `Rejected` → nothing is applied, and the digest says so under
+`Decided:`, with their note when there is one. Refused as already used → a call with that approval went
+ahead before; do not retry. A pivot is never applied from a plain escalation or an acknowledgement: its
+words are only ever the person's, and Mentat refuses the call without their Approve.

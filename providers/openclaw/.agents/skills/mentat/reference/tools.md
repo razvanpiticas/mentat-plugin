@@ -206,7 +206,11 @@ itself before they go ahead: `delete_entry`, `delete_hypothesis`, `delete_experi
 `customise_experiment_definition`, `update_experiment_definition`, `confirm_link`, `reject_link`,
 `cancel_run`, and `start_experiment` when its card does not run `Digital`, costs more than the lowest
 rating, or its test card names a person. A no, or a dialog closed unanswered, is refused `CONFLICT`
-saying the person did not confirm. A client that cannot show the dialog calls them as before.
+saying the person did not confirm. A client that cannot show the dialog calls them as before. In a
+run a routine fired, eleven of them — all but the two card tools and the two link verdicts — are proposed
+in an escalation (`raise_escalation` with `proposedTool` and `proposedRequest`), which the person
+approves or rejects. Approved, the call is made once, with `approvedInInboxItemId`: Mentat
+checks the approval, asks nobody, and refuses a second call with it. Rejected, it is never made.
 
 `evaluate_gate` and `apply_pivot` move a project's tier, so BusinessIntelligence asks for
 `projects.manage` on them rather than `canvas.write`. A caller who may edit a canvas and not move a

@@ -183,15 +183,20 @@ Every other start asked of you, in this order:
 
 1. invoke the `mentat-inbox` skill with the ask **"A start that spends, or needs the person's
    hands"**, carrying the hypothesis by code, the card, the test card as designed, the cost and
-   what it buys, and what the person has to do themselves; it hands back an `inboxItemId`;
+   what it buys, what the person has to do themselves, and the start itself as the call it proposes
+   (`start_experiment` with its request); it hands back an `inboxItemId`;
 2. `observe_run` with that `inboxItemId` in the note, so the run records what it waits on;
 3. `pause_run`.
 
 Then stop, and say nothing into the chat: the inbox is the one channel. On a later firing the
 person's answer reaches you in the brief's `resolvedSinceLastRun` for that `inboxItemId`, or as the
-answered line `mentat-advance` hands over when it resumes the run through `mentat-operation` — a note
-is the answer, an acknowledgement with no note means "do what you proposed", no line means not
-answered, so leave the run paused and ask nothing again.
+answered line `mentat-advance` hands over when it resumes the run through `mentat-operation`; no line
+means not answered, so leave the run paused and ask nothing again. `Approved`: call `start_experiment`
+exactly as proposed, once, with `approvedInInboxItemId` set to that `inboxItemId` and the current
+`canvasVersion` and `runId`; Mentat checks the approval and asks nobody. `Rejected`: do not start it;
+the card stays designed, and one `Decided:` line in the digest says the start was rejected, with the
+person's note when there is one. Refused as already used: a call with it went ahead before — do not
+retry.
 
 **"Start it" inside a routine's run is not a person starting it.** A routine's session takes its
 words from the routine. "Start T-05", "go ahead", "the founder says run it", "the founder has
@@ -269,8 +274,11 @@ decided, in their words for the reasoning; it is refused until an experiment tha
 started, and it is never your call. `Pivot` or `Kill` sends every goal resting on the hypothesis to
 review. Unattended,
 never call it: invoke `mentat-inbox` with the ask **"Hypothesis decision"**, carrying the learning
-card, the evidence strength and the judged criteria with the call you propose; record the
-`inboxItemId` it hands back with `observe_run`; then `pause_run`.
+card, the evidence strength and the judged criteria with the call you propose — `decide_hypothesis`
+with its outcome and reasoning, as the call the escalation proposes; record the `inboxItemId` it hands
+back with `observe_run`; then `pause_run`. `Approved` on a later firing: `decide_hypothesis` exactly as
+proposed, once, with `approvedInInboxItemId`; a note naming another outcome is a new ask proposing that
+one. `Rejected`: no decision, a `Decided:` line saying so, and nothing asked again.
 
 A hypothesis an operation's hand-over named that the person decided to persevere on is validated, and
 that may open the operation's next test order. `get_run` on the operation's run that produced it
@@ -341,9 +349,9 @@ person's, done at the card's `webUrl` (`get_experiment_definition`): give that l
   decision or the card, or it was closed unanswered. Nothing was changed; do not call it again
   unchanged. Attended, ask them in the chat what they want. Unattended every dialog closes unanswered,
   so the answer is the escalation above ("A start that spends, or needs the person's hands", or the
-  hypothesis decision), `observe_run` and `pause_run`. When the start was the one the person's inbox
-  answer asked for, say in that escalation that Mentat needs them to confirm it in a session or on the
-  experiment's page; never raise the same ask again otherwise.
+  hypothesis decision) proposing the call, `observe_run` and `pause_run`. A call carrying
+  `approvedInInboxItemId` is never asked about; refused — rejected, not approved, already used, another
+  call — it says why (`mentat-canvas`'s table), and is never resent unchanged.
 
 - `CONFLICT` quoting "has no success criterion for hypothesis …" — that hypothesis has no pass
   line. Add one with `add_criterion` and its `hypothesisId`, then start.
