@@ -2,7 +2,7 @@
 name: "mentat-search"
 description: "Finds what nobody knows the code of on a project's canvas, and says how it found it. Three instruments and one rule — exact reads when the code or the block is known, search by meaning through the embeddings when only the subject is known or a duplicate is being checked, the graph when a row is known and what hangs on it is wanted, a shaped walk for a question with more than one hop. Use when a skill or a person asks what the canvas knows about something, whether a hypothesis like this already exists, what a row is tied to, or a question with a shape such as which open questions block a hypothesis a high risk depends on. Reads only; every answer names its instrument and quotes the query it ran."
 argument-hint: "<project> <the question>"
-allowed-tools: "ReadMcpResourceTool, mcp__mentat__search, mcp__mentat__get_neighbours, mcp__mentat__run_analytical_query, mcp__mentat__get_block, mcp__mentat__get_customer_segment, mcp__mentat__get_value_proposition, mcp__mentat__get_product, mcp__mentat__get_canvas, mcp__mentat__get_hypothesis, mcp__mentat__get_experiment, mcp__mentat__get_run, mcp__mentat__get_project, mcp__mentat__list_projects, mcp__mentat__list_portfolios, mcp__mentat__list_untyped_links"
+allowed-tools: "ReadMcpResourceTool, mcp__plugin_mentat_mentat__search, mcp__plugin_mentat_mentat__get_neighbours, mcp__plugin_mentat_mentat__run_analytical_query, mcp__plugin_mentat_mentat__get_block, mcp__plugin_mentat_mentat__get_customer_segment, mcp__plugin_mentat_mentat__get_value_proposition, mcp__plugin_mentat_mentat__get_product, mcp__plugin_mentat_mentat__get_canvas, mcp__plugin_mentat_mentat__get_hypothesis, mcp__plugin_mentat_mentat__get_experiment, mcp__plugin_mentat_mentat__get_run, mcp__plugin_mentat_mentat__get_project, mcp__plugin_mentat_mentat__list_projects, mcp__plugin_mentat_mentat__list_portfolios, mcp__plugin_mentat_mentat__list_untyped_links"
 ---
 
 # Mentat search
@@ -190,6 +190,20 @@ the run answers in `written`: every row the session wrote, read from the server'
 each with its kind, code, title, change and `webUrl`. Give the person those lines, grouped by kind,
 every one of them, in the session's last reply. Work done outside a run has no such list: give the same lines
 from the answers the writes gave. Never paste an item's content into the chat: one line and its link.
+
+**Never send the person to a screen in words: give the exact link.** Whenever you ask the person to
+do something in the web app — accept or reject a decision, review a goal or say it stands as it is,
+answer or acknowledge what you raised with them, approve a task, start or decide an experiment, decide
+a hypothesis, confirm or reject a link, start the build, rule on a learning, switch a routine — give
+the `webUrl` the tool answered for that very row, beside its name as the rule above says, one link
+per row: four decisions to accept are four links. Why: a screen named in words leaves the person to
+find the row among the others, and the link opens that row. Every answer about a row carries its link,
+the write that made it and the read that lists it. A row an item waits on carries its own
+(`waitsOn.webUrl`), a proposed task the link to the request that approves it
+(`waitsOnApproval.webUrl`), and the build is started at the build check's `webUrl`. No link in
+hand? Read the row again and give the one the read answers; never write an address yourself, and never
+name the screen in its place. In a message, an escalation and a run's summary too, write the link out
+in full.
 
 ## Rules that are easy to get wrong
 

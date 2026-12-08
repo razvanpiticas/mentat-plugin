@@ -164,7 +164,7 @@ what it gives up, when to switch, the offers to try first, whether it is the har
 platform — the adjacent markets in order, the beachhead it replaces or none, and why not on every
 other shortlisted segment, with `canvasVersion` and `runId`. It writes the part and a decision in the
 ledger: an agent's lands proposed, and the segment reads "Proposed beachhead" until a person accepts
-it on the decisions tab; a person's is accepted as written. Accepting one that replaces a beachhead
+it at `beachhead.decisionWebUrl`, the link you give them; a person's is accepted as written. Accepting one that replaces a beachhead
 removes the replaced part; rejecting removes the proposed one. A beachhead is never cleared: another
 is chosen to replace it.
 
@@ -178,7 +178,7 @@ is chosen to replace it.
 | the gaps left by what they use today, on the end user profile and on each context profile | `write_gaps` |
 | a job's high-value score, on either profile | `score_high_value_job` |
 | the persona: how it was made, its fact sheet in the profile's characteristic names, which of its segment's gathering places the person uses (`gatheringPlacesTheyUse`, by name), its words for the top pain, the last purchase for the top job (`lastPurchaseForTheTopJob`: what they bought, why that one, what else they looked at and who had a say, a fact with its citations, or none), its picture prompt | `write_persona` |
-| the persona's picture: a PNG, JPEG, WebP or SVG of at most 25 MB, sent from its file with one PUT to the link `request_picture_upload` answers for the slot `PersonaPicture`, with the end user profile's id as `ownerId`; taken off, its prompt kept, by `remove_picture` with the same slot and owner | `request_picture_upload`, `remove_picture` |
+| the persona's picture: a PNG, JPEG, WebP or SVG of at most 25 MB, sent from its file with one PUT to the link `request_picture_upload` answers for the slot `PersonaPicture`, with the end user profile's id as `ownerId`, or, by an agent with no shell, an SVG's markup sent with `upload_svg_picture` to the same slot and owner; taken off, its prompt kept, by `remove_picture` with the same slot and owner | `request_picture_upload`, `upload_svg_picture`, `remove_picture` |
 | a real end user's persona, erased on their request | `erase_persona` |
 | the profile moved onto a leaf when the beachhead moves | `move_end_user_profile` |
 

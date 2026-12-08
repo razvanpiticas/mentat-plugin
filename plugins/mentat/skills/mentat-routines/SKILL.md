@@ -2,7 +2,7 @@
 name: "mentat-routines"
 description: "Routines: switch on, run now. The routines menu — what a Mentat project has scheduled, switching a routine on or off in both places it lives (the server row and this machine's scheduler), adding a new one, rescheduling one, and running one now by hand. Use when the person asks what runs on its own, wants the Heartbeat, the Nightly distiller or the Nightly linker switched on or off, wants a new scheduled job, or wants a routine run right now."
 argument-hint: "[switch on | switch off | reschedule | new | run now] [routine name]"
-allowed-tools: "mcp__mentat__list_portfolios, mcp__mentat__list_projects, mcp__mentat__get_project, mcp__mentat__list_agents, mcp__mentat__list_routines, mcp__mentat__get_routine, mcp__mentat__create_routine, mcp__mentat__update_routine, mcp__mentat__enable_routine, mcp__mentat__disable_routine, mcp__mentat__start_run, Bash(node *), Bash(pnpm *)"
+allowed-tools: "mcp__plugin_mentat_mentat__list_portfolios, mcp__plugin_mentat_mentat__list_projects, mcp__plugin_mentat_mentat__get_project, mcp__plugin_mentat_mentat__list_agents, mcp__plugin_mentat_mentat__list_routines, mcp__plugin_mentat_mentat__get_routine, mcp__plugin_mentat_mentat__create_routine, mcp__plugin_mentat_mentat__update_routine, mcp__plugin_mentat_mentat__enable_routine, mcp__plugin_mentat_mentat__disable_routine, mcp__plugin_mentat_mentat__start_run, Bash(node *), Bash(pnpm *)"
 ---
 
 # Mentat routines
@@ -167,6 +167,20 @@ the run answers in `written`: every row the session wrote, read from the server'
 each with its kind, code, title, change and `webUrl`. Give the person those lines, grouped by kind,
 every one of them, in the session's last reply. Work done outside a run has no such list: give the same lines
 from the answers the writes gave. Never paste an item's content into the chat: one line and its link.
+
+**Never send the person to a screen in words: give the exact link.** Whenever you ask the person to
+do something in the web app — accept or reject a decision, review a goal or say it stands as it is,
+answer or acknowledge what you raised with them, approve a task, start or decide an experiment, decide
+a hypothesis, confirm or reject a link, start the build, rule on a learning, switch a routine — give
+the `webUrl` the tool answered for that very row, beside its name as the rule above says, one link
+per row: four decisions to accept are four links. Why: a screen named in words leaves the person to
+find the row among the others, and the link opens that row. Every answer about a row carries its link,
+the write that made it and the read that lists it. A row an item waits on carries its own
+(`waitsOn.webUrl`), a proposed task the link to the request that approves it
+(`waitsOnApproval.webUrl`), and the build is started at the build check's `webUrl`. No link in
+hand? Read the row again and give the one the read answers; never write an address yourself, and never
+name the screen in its place. In a message, an escalation and a run's summary too, write the link out
+in full.
 
 ## Rules that are easy to get wrong
 

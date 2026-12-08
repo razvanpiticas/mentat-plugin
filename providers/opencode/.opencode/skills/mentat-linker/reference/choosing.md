@@ -63,7 +63,7 @@ ships is refused: use the shipped word.
 ## The duplicate flag
 
 `isPossibleDuplicate` true: the two rows may be one thing written twice. Not typed, not merged, not
-retired — reported, with both codes, so the person rules on the links screen.
+retired — reported, with both codes and the link's `webUrl`, where the person rules on it.
 
 ## A rejected pair
 

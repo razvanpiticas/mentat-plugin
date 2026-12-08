@@ -137,9 +137,9 @@ writes what, in its run, with its `runId`:
   the run not paused, and the summary naming it. When every hypothesis the business depends on
   already holds evidence, no experiment is designed: the checkpoint's note says what the evidence is.
 - **`plan-the-sequence`** — nothing is run or built in this operation. An experiment that spends
-  money or needs the founder's hands stays `Designed`, its item in To do, for the founder to start on
-  its page; no start ask of its own is raised and no run is paused for it. It waits for the founder
-  in the inbox inside the verdict proposal, which names it (the body below). A free digital one —
+  money or needs the founder's hands stays `Designed`, its item in To do, for the founder to start at
+  the experiment's `webUrl`; no start ask of its own is raised and no run is paused for it. It waits
+  for the founder inside the verdict proposal, which names it with that link (the body below). A free digital one —
   run mode `Digital`, cost rating 1, no spend on its card — the order says starts now is started
   through `mentat-experiment`. The summary lists the experiments in order, each with the hypotheses
   it tests, the goal it serves, its cost and who starts it; then the hypotheses that wait.
@@ -213,8 +213,8 @@ resume and checkpoint the step with an empty list and the note "skipped on the p
 > The operation: {slug}. Written this run: {entry codes with their titles, hypotheses by code}. The
 > pass sentence: "{validatedWhen}". How the rows meet it or do not: {two or three sentences, naming
 > codes}. {On Invalidated: If not: {ifNot}. The project would go back to {revisit slugs, in order},
-> right after this row.} {On the mapping operation: Waiting for you to start them, each on its page:
-> {experiment code, the hypotheses it tests, its cost and what you do yourself, one line each}.}
+> right after this row.} {On the mapping operation: Waiting for you to start them, each at its link:
+> {experiment code, the hypotheses it tests, its cost, what you do yourself and its `webUrl`, one line each}.}
 > Reply "validated" or "invalidated"; the next firing ends the run with your verdict.
 
 No `observe_run` and no `pause_run`: the raise paused the run, and the row's item reads in review.
@@ -229,7 +229,7 @@ revisits the body named on `Invalidated`.
 > {what it holds now}. {goal code} rests on it; its target is {target} {unit} by {deadline}, its latest
 > reading {value}. The change I would propose: {keep it, with why | change {figure} from {was} to
 > {becomes}, with why | add the objective {title}, counted in {unit}, with why}. Reply with your
-> answer; "stands as it is" on the goals page clears the mark.
+> answer; "Stands as it is" on the goal clears the mark: {the goal's `webUrl`, from `list_goals`}.
 
 An experiment of the mapping operation that serves no goal is the same ask, subject the goal the
 objective would go under (the mission when no objective fits). Title: `{goal code} {goal title}:

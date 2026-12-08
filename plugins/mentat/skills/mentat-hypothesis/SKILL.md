@@ -2,7 +2,7 @@
 name: "mentat-hypothesis"
 description: "Propose hypotheses on a block of a Mentat canvas — write them in the testable form the method asks for, check them, score them with the reason for each score, shortlist the method cards that can test them — from the procedure and the block's definition it fetches at the moment of use, never from anything it remembers. Use when the person asks for a hypothesis on a block, an entry or a note, when an operation reaches the point where its beliefs are written down, when the mapping operation gathers the beliefs nobody wrote, or when the person asks what should be tested next. It writes through the mentat-canvas loop and hands the test itself to mentat-experiment."
 argument-hint: "<project> <block code, entry code, or \"from the operation\">"
-allowed-tools: "mcp__mentat__get_project, mcp__mentat__get_block, mcp__mentat__get_hypothesis, mcp__mentat__get_procedure, mcp__mentat__list_experiment_definitions, mcp__mentat__get_experiment_definition, mcp__mentat__create_hypothesis, mcp__mentat__update_hypothesis, mcp__mentat__recommend_experiment_definition, mcp__mentat__withdraw_experiment_definition, mcp__mentat__park_hypothesis, mcp__mentat__retire_hypothesis, mcp__mentat__link_to_goal, mcp__mentat__list_insights, mcp__mentat__record_procedure_insight, mcp__mentat__record_block_entry_definition_insight, mcp__mentat__list_operation_definitions, mcp__mentat__get_operation_definition, mcp__mentat__get_customer_segment, mcp__mentat__get_value_proposition, mcp__mentat__get_product"
+allowed-tools: "mcp__plugin_mentat_mentat__get_project, mcp__plugin_mentat_mentat__get_block, mcp__plugin_mentat_mentat__get_hypothesis, mcp__plugin_mentat_mentat__get_procedure, mcp__plugin_mentat_mentat__list_experiment_definitions, mcp__plugin_mentat_mentat__get_experiment_definition, mcp__plugin_mentat_mentat__create_hypothesis, mcp__plugin_mentat_mentat__update_hypothesis, mcp__plugin_mentat_mentat__recommend_experiment_definition, mcp__plugin_mentat_mentat__withdraw_experiment_definition, mcp__plugin_mentat_mentat__park_hypothesis, mcp__plugin_mentat_mentat__retire_hypothesis, mcp__plugin_mentat_mentat__link_to_goal, mcp__plugin_mentat_mentat__list_insights, mcp__plugin_mentat_mentat__record_procedure_insight, mcp__plugin_mentat_mentat__record_block_entry_definition_insight, mcp__plugin_mentat_mentat__list_operation_definitions, mcp__plugin_mentat_mentat__get_operation_definition, mcp__plugin_mentat_mentat__get_customer_segment, mcp__plugin_mentat_mentat__get_value_proposition, mcp__plugin_mentat_mentat__get_product"
 ---
 
 # Mentat hypothesis
@@ -169,8 +169,8 @@ when it invokes you. Then step 5 is skipped: the drafts are written as drafted, 
 what your own check found, and the reason for each score goes in what you hand back to the skill
 that invoked you — that skill owns the run and writes the note, the checkpoint and the report; you
 never call observe_run yourself, as [reference/handoffs.md](reference/handoffs.md) says. The
-person reads the reasons in the run report and retires or rewrites on the screens — the audit says
-an agent wrote them.
+person reads the reasons in the run report and retires or rewrites each hypothesis from its `webUrl`
+there — the audit says an agent wrote them.
 Step 7 still runs: every hypothesis you wrote gets its shortlist, because choosing a card costs
 nothing and is what the person wakes up to. Nothing here is a person's call, so nothing escalates:
 decide_hypothesis is never yours, and **you** do not invoke `mentat-experiment` — that is what
@@ -228,6 +228,20 @@ the run answers in `written`: every row the session wrote, read from the server'
 each with its kind, code, title, change and `webUrl`. Give the person those lines, grouped by kind,
 every one of them, in the session's last reply. Work done outside a run has no such list: give the same lines
 from the answers the writes gave. Never paste an item's content into the chat: one line and its link.
+
+**Never send the person to a screen in words: give the exact link.** Whenever you ask the person to
+do something in the web app — accept or reject a decision, review a goal or say it stands as it is,
+answer or acknowledge what you raised with them, approve a task, start or decide an experiment, decide
+a hypothesis, confirm or reject a link, start the build, rule on a learning, switch a routine — give
+the `webUrl` the tool answered for that very row, beside its name as the rule above says, one link
+per row: four decisions to accept are four links. Why: a screen named in words leaves the person to
+find the row among the others, and the link opens that row. Every answer about a row carries its link,
+the write that made it and the read that lists it. A row an item waits on carries its own
+(`waitsOn.webUrl`), a proposed task the link to the request that approves it
+(`waitsOnApproval.webUrl`), and the build is started at the build check's `webUrl`. No link in
+hand? Read the row again and give the one the read answers; never write an address yourself, and never
+name the screen in its place. In a message, an escalation and a run's summary too, write the link out
+in full.
 
 ## Rules that are easy to get wrong
 

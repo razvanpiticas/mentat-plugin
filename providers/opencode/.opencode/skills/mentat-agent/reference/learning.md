@@ -36,8 +36,9 @@ it exists: record yours.
 
 ## What you may not do
 
-`Approve` and `Reject` are a person's, on the screens. An insight carrying a proposal raises its own
-review row in the inbox when you record it inside a run; you send no message about it.
+`Approve` and `Reject` are a person's, at the insight's `webUrl`: give it with every insight you record.
+An insight carrying a proposal raises its own review row for the person when you record it inside a run;
+you send no message about it.
 `revise_charter_document` is allowed only on a `Living` document and only with the insight it applies,
 in one call; a `HumanApprovalOnly` document — every seeded one — refuses it, and the answer is the
 insight with its proposed text, nothing more. A version that is not the current one is refused with

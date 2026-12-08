@@ -78,13 +78,19 @@ without anybody asking you back:
   "do that", so an escalation with no proposal cannot be answered by a click. Do not raise one
   without it.
 
+**A row the body asks the person to act on is named with its link.** An experiment to start, a
+decision to accept, a goal to keep, a link to rule on: write that row's `webUrl` out in full beside
+its code and title, one link per row. Why: the body is read with nobody to ask, and a row named
+without its link is a row to go and look for.
+
 Name the row it is about (`subjectKind`, `subjectId`) when there is one; an escalation may stand
 alone when the question is about the run as a whole. Send `answerHint` with every question: one line
 of at most 160 characters saying what a good answer holds ("Which checks, on which competitors, and
 what each costs."), shown in the empty answer field; never the question again, and never on a
 verdict proposal, which is confirmed rather than answered. Name the person when one person owns the
 answer. Send `raise_escalation(...)` with `runId`, record the `inboxItemId` it answers in the run
-(`observe_run`), then **hand back to the skill that called you: it pauses the run**. Raising does
+(`observe_run`), then **hand back to the skill that called you, with the row's `webUrl`: it pauses
+the run**, and whoever tells the person the ask waits gives that link. Raising does
 not stop the run by itself — except a step's question to the founder and a verdict proposal, below.
 A goal to review pauses nothing: the run goes on with its next step.
 
@@ -97,14 +103,15 @@ again.
 `raise_escalation` with the step's `procedureId` beside `runId`, the step's question as the title — its
 first sentence when the whole runs past 200 characters — the `answerHint` it hands you, and the body `mentat-operation`'s
 `reference/running-a-row.md` gives, its recommendation last. The server pauses the run in the same
-call, so nothing is observed and nothing is paused after it: hand the `inboxItemId` back and stop.
-The person answers it in their own words, never by a bare acknowledgement.
+call, so nothing is observed and nothing is paused after it: hand the `inboxItemId` and the row's
+`webUrl` back and stop. The person answers it in their own words, never by a bare acknowledgement.
 
 **A verdict proposal** is the other escalation that pauses the run in the same call. At the end of an
 attempt at a `Checkpoint` operation in a run a routine fired, `mentat-operation` hands it to you: send
 `raise_escalation` with `proposedVerdict` — `Validated` or `Invalidated` — beside `runId`, the run as
 its subject, and the body its `reference/running-a-row.md` gives. The row's item then reads in
-review. Nothing is observed and nothing is paused after it: hand the `inboxItemId` back and stop.
+review. Nothing is observed and nothing is paused after it: hand the `inboxItemId` and the row's
+`webUrl` back and stop.
 
 [reference/asks.md](reference/asks.md) has the body of each escalation a method skill raises under
 the unattended rule — a Checkpoint verdict, a goal to review, a start that spends, a hypothesis
@@ -124,8 +131,8 @@ or escalation a person answered since the asking party's last run — `inboxItem
   even when it is not what you proposed.
 - `Acknowledged` with no note → do what you proposed. **One exception:** a pivot proposal. A pivot
   regresses the tier and rewrites the plan, so a bare acknowledgement never applies one;
-  apply_pivot waits for a note saying "apply <pivot> to <tier>", or for the person applying it on
-  the roadmap screen (`reference/asks.md`).
+  apply_pivot waits for a note saying "apply <pivot> to <tier>", or for the person applying it
+  themselves (`reference/asks.md`).
 - No line → not answered yet. Leave the run paused; ask nothing again.
 
 A step's question comes back `Answered`, with the founder's words. They are the step's answer on the
@@ -170,6 +177,20 @@ the run answers in `written`: every row the session wrote, read from the server'
 each with its kind, code, title, change and `webUrl`. Give the person those lines, grouped by kind,
 every one of them, in the session's last reply. Work done outside a run has no such list: give the same lines
 from the answers the writes gave. Never paste an item's content into the chat: one line and its link.
+
+**Never send the person to a screen in words: give the exact link.** Whenever you ask the person to
+do something in the web app — accept or reject a decision, review a goal or say it stands as it is,
+answer or acknowledge what you raised with them, approve a task, start or decide an experiment, decide
+a hypothesis, confirm or reject a link, start the build, rule on a learning, switch a routine — give
+the `webUrl` the tool answered for that very row, beside its name as the rule above says, one link
+per row: four decisions to accept are four links. Why: a screen named in words leaves the person to
+find the row among the others, and the link opens that row. Every answer about a row carries its link,
+the write that made it and the read that lists it. A row an item waits on carries its own
+(`waitsOn.webUrl`), a proposed task the link to the request that approves it
+(`waitsOnApproval.webUrl`), and the build is started at the build check's `webUrl`. No link in
+hand? Read the row again and give the one the read answers; never write an address yourself, and never
+name the screen in its place. In a message, an escalation and a run's summary too, write the link out
+in full.
 
 ## Rules that are easy to get wrong
 

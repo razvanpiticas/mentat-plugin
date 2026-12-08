@@ -3,7 +3,10 @@
     "mentat": {
       "type": "remote",
       "url": "https://mcp.mentat.business/mcp",
-      "enabled": true
+      "enabled": true,
+      "headers": {
+        "X-Mentat-Skills": "plugin"
+      }
     }
   }
 }

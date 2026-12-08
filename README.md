@@ -1,6 +1,6 @@
 # Mentat agent plugin
 
-Connects your coding agent to the Mentat MCP server at `https://mcp.mentat.business` — project
+Connects your coding agent to the Mentat MCP server at `https://mcp.mentat.business/mcp` — project
 data, tenant-scoped, under your own permissions rather than a service account's.
 
 **This repository is generated.** Every file in it is build output from the Mentat monorepo. Edits
@@ -32,7 +32,8 @@ It detects which of those harnesses you have, writes the skill and the server de
 prints anything it will not write for you.
 
 Any other MCP client: add `https://mcp.mentat.business/mcp` and set the OAuth client id to
-`mentat-public-client`.
+`mentat-public-client`. The server serves Mentat's skills itself to a client that loads skills
+from MCP servers, all but the two that need this plugin: routines and the plugin update.
 
 ## After installing
 
@@ -44,4 +45,4 @@ Access is granted on Mentat's own roles screen, per tenant: `mcp:tools.read` and
 Reads working while writes answer 403 means the write permission has not been granted, or the
 token predates the grant.
 
-Version 0.7.14+e97e7cfb8216.
+Version 0.7.14+de7333a407bb.

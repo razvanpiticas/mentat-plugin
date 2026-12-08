@@ -1,8 +1,8 @@
 ---
 name: "mentat-canvas"
-description: "Reads and writes a Mentat project's business model canvas through the Mentat MCP tools — entries on blocks and inside other entries, the customer segments' trees with their parts, end user and context profiles with their gaps and high-value jobs, personas, our product with its features and sub-features, value propositions with their value maps, fit and design — concept with the concepts set aside, use case with its barriers, the features tied to it, drawing, quantified value, brochure, promise and landing page copy, with the landing page document compiled from it — and our business as it is today, the Competitive Landscape's competitors of three models with their records and coverage rows, the Strategy Canvas of each profile and the Core, the project's idea, hypotheses, experiments, evidence, questions, risks, ideas, contradictions and project insights — and the mechanics of a project's roadmap and runs: the plan's rows and its tier dates, the run tools and the work items they move, the build check and pivots. The low-level skill every other Mentat skill reads and writes the canvas through: it knows the write loop, the versions, the run id and the refusals, and nothing of the method. Use it for any read or write by code on a canvas or a plan, whoever asks for it."
+description: "Reads and writes a Mentat project's business model canvas through the Mentat MCP tools — entries on blocks and inside other entries; the customer segments with their parts, end user and context profiles, gaps, high-value jobs and personas; our product and its features; value propositions with their value maps, fit, concept, use case, drawing, quantified value, promise and landing page copy; our business as it is today; the Competitive Landscape's competitors, records, coverage rows and Strategy Canvases; the project's idea, hypotheses, experiments, evidence, questions, risks, ideas, contradictions and project insights — and the mechanics of a project's plan and runs: its rows and tier dates, the run tools and the work items they move, the build check and pivots. The low-level skill every other Mentat skill reads and writes the canvas through: it knows the write loop, the versions, the run id and the refusals, and nothing of the method. Use it for any read or write by code on a canvas or a plan."
 argument-hint: "<project name or id> <what to read or write>"
-allowed-tools: "mcp__mentat__server_info, mcp__mentat__list_portfolios, mcp__mentat__list_projects, mcp__mentat__get_project, mcp__mentat__get_canvas, mcp__mentat__get_block, mcp__mentat__get_neighbours, mcp__mentat__get_hypothesis, mcp__mentat__get_experiment, mcp__mentat__list_experiment_definitions, mcp__mentat__get_experiment_definition, mcp__mentat__create_project, mcp__mentat__record_project_insight, mcp__mentat__add_entry, mcp__mentat__update_entry, mcp__mentat__retire_entry, mcp__mentat__delete_entry, mcp__mentat__choose_beachhead, mcp__mentat__create_hypothesis, mcp__mentat__update_hypothesis, mcp__mentat__recommend_experiment_definition, mcp__mentat__withdraw_experiment_definition, mcp__mentat__park_hypothesis, mcp__mentat__unpark_hypothesis, mcp__mentat__retire_hypothesis, mcp__mentat__decide_hypothesis, mcp__mentat__delete_hypothesis, mcp__mentat__design_experiment, mcp__mentat__rewrite_test_card, mcp__mentat__add_metric, mcp__mentat__add_criterion, mcp__mentat__start_experiment, mcp__mentat__record_observation, mcp__mentat__judge_criterion, mcp__mentat__complete_experiment, mcp__mentat__abort_experiment, mcp__mentat__record_spend, mcp__mentat__delete_experiment, mcp__mentat__record_evidence, mcp__mentat__update_evidence, mcp__mentat__add_data_point, mcp__mentat__delete_evidence, mcp__mentat__add_question, mcp__mentat__update_question, mcp__mentat__resolve_question, mcp__mentat__add_what_was_learned, mcp__mentat__add_risk, mcp__mentat__update_risk, mcp__mentat__resolve_risk, mcp__mentat__add_idea, mcp__mentat__update_idea, mcp__mentat__resolve_idea, mcp__mentat__record_contradiction, mcp__mentat__rule_contradiction, mcp__mentat__get_roadmap, mcp__mentat__get_operation_package, mcp__mentat__get_procedure, mcp__mentat__get_gate_status, mcp__mentat__list_gate_evaluations, mcp__mentat__get_run, mcp__mentat__list_runs, mcp__mentat__list_operation_definitions, mcp__mentat__get_operation_definition, mcp__mentat__list_pivot_definitions, mcp__mentat__set_roadmap_thesis, mcp__mentat__place_roadmap_item, mcp__mentat__skip_roadmap_item, mcp__mentat__include_roadmap_item, mcp__mentat__annotate_roadmap_item, mcp__mentat__append_roadmap_operation, mcp__mentat__add_roadmap_move, mcp__mentat__remove_roadmap_move, mcp__mentat__set_roadmap_tier_date, mcp__mentat__apply_pivot, mcp__mentat__start_run, mcp__mentat__checkpoint_run, mcp__mentat__observe_run, mcp__mentat__pause_run, mcp__mentat__end_run, mcp__mentat__cancel_run, mcp__mentat__evaluate_gate, mcp__mentat__get_customer_segment, mcp__mentat__get_value_proposition, mcp__mentat__get_product, mcp__mentat__get_entry, mcp__mentat__get_ideation, mcp__mentat__set_customer_segment_state, mcp__mentat__split_customer_segment, mcp__mentat__rate_customer_segment, mcp__mentat__test_market_conditions, mcp__mentat__write_comparison, mcp__mentat__write_gathering_places, mcp__mentat__write_customers_today, mcp__mentat__write_total_addressable_market, mcp__mentat__write_turned_away_segments, mcp__mentat__write_adjacent_markets, mcp__mentat__describe_end_user, mcp__mentat__write_purchasing_criteria, mcp__mentat__write_gaps, mcp__mentat__score_high_value_job, mcp__mentat__write_persona, mcp__mentat__request_picture_upload, mcp__mentat__remove_picture, mcp__mentat__erase_persona, mcp__mentat__move_end_user_profile, mcp__mentat__rerank_entries, mcp__mentat__aim_value_proposition, mcp__mentat__connect_value_map_entry, mcp__mentat__disconnect_value_map_entry, mcp__mentat__add_what_they_use_today, mcp__mentat__reach_fit, mcp__mentat__add_our_business_as_it_is_today, mcp__mentat__write_concept, mcp__mentat__write_use_case, mcp__mentat__draw_product, mcp__mentat__quantify_value_proposition, mcp__mentat__write_promise, mcp__mentat__write_landing_page_copy, mcp__mentat__get_landing_page_document, mcp__mentat__write_top_item_coverages, mcp__mentat__get_competitor_record, mcp__mentat__promote_to_competitive_position, mcp__mentat__record_competitor_observation, mcp__mentat__read_the_field, mcp__mentat__draw_strategy_canvas, mcp__mentat__correct_strategy_canvas_score, mcp__mentat__read_strategy_canvas_lead, mcp__mentat__make_core, mcp__mentat__lock_core, mcp__mentat__propose_ideation_revision, mcp__mentat__write_starting_point, mcp__mentat__add_ideation_candidate, mcp__mentat__update_ideation_candidate, mcp__mentat__drop_ideation_candidate, mcp__mentat__add_ideation_signal, mcp__mentat__update_ideation_signal, mcp__mentat__raise_escalation"
+allowed-tools: "mcp__plugin_mentat_mentat__server_info, mcp__plugin_mentat_mentat__list_portfolios, mcp__plugin_mentat_mentat__list_projects, mcp__plugin_mentat_mentat__get_project, mcp__plugin_mentat_mentat__get_canvas, mcp__plugin_mentat_mentat__get_block, mcp__plugin_mentat_mentat__get_neighbours, mcp__plugin_mentat_mentat__get_hypothesis, mcp__plugin_mentat_mentat__get_experiment, mcp__plugin_mentat_mentat__list_experiment_definitions, mcp__plugin_mentat_mentat__get_experiment_definition, mcp__plugin_mentat_mentat__create_project, mcp__plugin_mentat_mentat__record_project_insight, mcp__plugin_mentat_mentat__add_entry, mcp__plugin_mentat_mentat__update_entry, mcp__plugin_mentat_mentat__retire_entry, mcp__plugin_mentat_mentat__delete_entry, mcp__plugin_mentat_mentat__choose_beachhead, mcp__plugin_mentat_mentat__create_hypothesis, mcp__plugin_mentat_mentat__update_hypothesis, mcp__plugin_mentat_mentat__recommend_experiment_definition, mcp__plugin_mentat_mentat__withdraw_experiment_definition, mcp__plugin_mentat_mentat__park_hypothesis, mcp__plugin_mentat_mentat__unpark_hypothesis, mcp__plugin_mentat_mentat__retire_hypothesis, mcp__plugin_mentat_mentat__decide_hypothesis, mcp__plugin_mentat_mentat__delete_hypothesis, mcp__plugin_mentat_mentat__design_experiment, mcp__plugin_mentat_mentat__rewrite_test_card, mcp__plugin_mentat_mentat__add_metric, mcp__plugin_mentat_mentat__add_criterion, mcp__plugin_mentat_mentat__start_experiment, mcp__plugin_mentat_mentat__record_observation, mcp__plugin_mentat_mentat__judge_criterion, mcp__plugin_mentat_mentat__complete_experiment, mcp__plugin_mentat_mentat__abort_experiment, mcp__plugin_mentat_mentat__record_spend, mcp__plugin_mentat_mentat__delete_experiment, mcp__plugin_mentat_mentat__record_evidence, mcp__plugin_mentat_mentat__update_evidence, mcp__plugin_mentat_mentat__add_data_point, mcp__plugin_mentat_mentat__delete_evidence, mcp__plugin_mentat_mentat__add_question, mcp__plugin_mentat_mentat__update_question, mcp__plugin_mentat_mentat__resolve_question, mcp__plugin_mentat_mentat__add_what_was_learned, mcp__plugin_mentat_mentat__add_risk, mcp__plugin_mentat_mentat__update_risk, mcp__plugin_mentat_mentat__resolve_risk, mcp__plugin_mentat_mentat__add_idea, mcp__plugin_mentat_mentat__update_idea, mcp__plugin_mentat_mentat__resolve_idea, mcp__plugin_mentat_mentat__record_contradiction, mcp__plugin_mentat_mentat__rule_contradiction, mcp__plugin_mentat_mentat__get_roadmap, mcp__plugin_mentat_mentat__get_operation_package, mcp__plugin_mentat_mentat__get_procedure, mcp__plugin_mentat_mentat__get_gate_status, mcp__plugin_mentat_mentat__list_gate_evaluations, mcp__plugin_mentat_mentat__get_run, mcp__plugin_mentat_mentat__list_runs, mcp__plugin_mentat_mentat__list_operation_definitions, mcp__plugin_mentat_mentat__get_operation_definition, mcp__plugin_mentat_mentat__list_pivot_definitions, mcp__plugin_mentat_mentat__set_roadmap_thesis, mcp__plugin_mentat_mentat__place_roadmap_item, mcp__plugin_mentat_mentat__skip_roadmap_item, mcp__plugin_mentat_mentat__include_roadmap_item, mcp__plugin_mentat_mentat__annotate_roadmap_item, mcp__plugin_mentat_mentat__append_roadmap_operation, mcp__plugin_mentat_mentat__add_roadmap_move, mcp__plugin_mentat_mentat__remove_roadmap_move, mcp__plugin_mentat_mentat__set_roadmap_tier_date, mcp__plugin_mentat_mentat__apply_pivot, mcp__plugin_mentat_mentat__start_run, mcp__plugin_mentat_mentat__checkpoint_run, mcp__plugin_mentat_mentat__observe_run, mcp__plugin_mentat_mentat__pause_run, mcp__plugin_mentat_mentat__end_run, mcp__plugin_mentat_mentat__cancel_run, mcp__plugin_mentat_mentat__evaluate_gate, mcp__plugin_mentat_mentat__get_customer_segment, mcp__plugin_mentat_mentat__get_value_proposition, mcp__plugin_mentat_mentat__get_product, mcp__plugin_mentat_mentat__get_entry, mcp__plugin_mentat_mentat__get_ideation, mcp__plugin_mentat_mentat__set_customer_segment_state, mcp__plugin_mentat_mentat__split_customer_segment, mcp__plugin_mentat_mentat__rate_customer_segment, mcp__plugin_mentat_mentat__test_market_conditions, mcp__plugin_mentat_mentat__write_comparison, mcp__plugin_mentat_mentat__write_gathering_places, mcp__plugin_mentat_mentat__write_customers_today, mcp__plugin_mentat_mentat__write_total_addressable_market, mcp__plugin_mentat_mentat__write_turned_away_segments, mcp__plugin_mentat_mentat__write_adjacent_markets, mcp__plugin_mentat_mentat__describe_end_user, mcp__plugin_mentat_mentat__write_purchasing_criteria, mcp__plugin_mentat_mentat__write_gaps, mcp__plugin_mentat_mentat__score_high_value_job, mcp__plugin_mentat_mentat__write_persona, mcp__plugin_mentat_mentat__request_picture_upload, mcp__plugin_mentat_mentat__upload_svg_picture, mcp__plugin_mentat_mentat__remove_picture, mcp__plugin_mentat_mentat__erase_persona, mcp__plugin_mentat_mentat__move_end_user_profile, mcp__plugin_mentat_mentat__rerank_entries, mcp__plugin_mentat_mentat__aim_value_proposition, mcp__plugin_mentat_mentat__connect_value_map_entry, mcp__plugin_mentat_mentat__disconnect_value_map_entry, mcp__plugin_mentat_mentat__add_what_they_use_today, mcp__plugin_mentat_mentat__reach_fit, mcp__plugin_mentat_mentat__add_our_business_as_it_is_today, mcp__plugin_mentat_mentat__write_concept, mcp__plugin_mentat_mentat__write_use_case, mcp__plugin_mentat_mentat__draw_product, mcp__plugin_mentat_mentat__quantify_value_proposition, mcp__plugin_mentat_mentat__write_promise, mcp__plugin_mentat_mentat__write_landing_page_copy, mcp__plugin_mentat_mentat__get_landing_page_document, mcp__plugin_mentat_mentat__write_top_item_coverages, mcp__plugin_mentat_mentat__get_competitor_record, mcp__plugin_mentat_mentat__promote_to_competitive_position, mcp__plugin_mentat_mentat__record_competitor_observation, mcp__plugin_mentat_mentat__read_the_field, mcp__plugin_mentat_mentat__draw_strategy_canvas, mcp__plugin_mentat_mentat__correct_strategy_canvas_score, mcp__plugin_mentat_mentat__read_strategy_canvas_lead, mcp__plugin_mentat_mentat__make_core, mcp__plugin_mentat_mentat__lock_core, mcp__plugin_mentat_mentat__propose_ideation_revision, mcp__plugin_mentat_mentat__write_starting_point, mcp__plugin_mentat_mentat__add_ideation_candidate, mcp__plugin_mentat_mentat__update_ideation_candidate, mcp__plugin_mentat_mentat__drop_ideation_candidate, mcp__plugin_mentat_mentat__add_ideation_signal, mcp__plugin_mentat_mentat__update_ideation_signal, mcp__plugin_mentat_mentat__raise_escalation"
 ---
 
 # Mentat canvas
@@ -152,8 +152,9 @@ taking the segment's or the profile's id and `canvasVersion`: `set_customer_segm
 not the change. Each but `write_gaps` and `write_adjacent_markets` answers the segment with its parts
 and its end user profile in short: every job, pain, gain, gap, alternative and criterion by code, the
 persona by name; `get_entry` reads an item whole with its marks, `get_customer_segment` the profile. A picture is the exception, the persona's as every other: `request_picture_upload`
-names the slot and its owner and answers a link, the file goes to it from disk with one `curl` PUT, and
-`remove_picture` takes it off, keeping its prompt. `rerank_entries` puts every
+names the slot and its owner and answers a link, the file goes to it from disk with one `curl` PUT; an
+agent with no shell sends an SVG's markup instead with `upload_svg_picture`, to the same slot and owner,
+at most 32,768 characters; and `remove_picture` takes it off, keeping its prompt. `rerank_entries` puts every
 entry of one kind inside one owner (`ownerId`) in a new order; the order is the rank. With `blockId`
 instead it puts every card of one block in order, retired ones included.
 
@@ -179,7 +180,8 @@ the gaps and the openings. A pain says when its measure is known and no source g
 and the refusals are in [reference/entries.md](reference/entries.md).
 
 A beachhead is proposed, never marked: `choose_beachhead` writes its part and its decision, and an
-agent's decision waits on the decisions tab for a person to accept it. A beachhead is replaced by
+agent's decision waits for a person to accept it: give them `beachhead.decisionWebUrl` from the
+answer, the link that opens that decision. A beachhead is replaced by
 choosing the one that replaces it; it is never cleared.
 
 ## Value propositions and fit
@@ -295,7 +297,7 @@ signals, and every statement of the idea are read with `get_ideation` and writte
 tools, each taking `ideationVersion`. Never write the idea as a block entry. The statement names its
 riskiest part — `riskiestPart` on `propose_ideation_revision`, the reason in `why` — and no hypothesis is
 written for it: the operations that work on that part later write those. An agent's statement is
-proposed; a person accepts it on the decisions tab.
+proposed; a person accepts it at the revision's `decisionWebUrl`, the link you give them.
 
 ## Status says how true an entry is, so choose it honestly
 
@@ -413,6 +415,25 @@ gates or pivot on your own judgement.
 The exact tier names, row statuses, the verdict rule per validation level, the checkpoint payload
 convention and two worked runs are in [reference/roadmap-and-runs.md](reference/roadmap-and-runs.md).
 
+## When Mentat asks the person itself
+
+Fifteen calls are the person's: the six deletions (`delete_entry`, `delete_hypothesis`,
+`delete_experiment`, `delete_evidence`, `erase_persona`, and a goal's, which only a person makes),
+their own decisions (`decide_hypothesis`,
+`apply_pivot`, `cancel_run`, and, through the skills that make them, recording a decision of the
+business, customising or changing a method card, and confirming or rejecting a link), and
+`start_experiment` when the experiment spends money or needs the person's hands. On a client that can show it, a confirmation dialog from Mentat may appear
+before one of them goes ahead: it names what will be deleted, with everything that goes with it, or the
+decision as it will be written, and the call goes ahead only when the person ticks it. On a client that
+cannot show it, nothing appears and the call goes through as sent.
+
+Your own ask stays. Propose the call in the chat and make it only on the person's word, as every rule
+here says: on a client without the dialog it is the only guard there is.
+
+When the organisation's plan refuses a call — it may not write, or search by meaning is off — Mentat may
+offer the person a link to the billing page. The call comes back on its own; if the plan still refuses
+it, you are answered with the usual refusal.
+
 ## Reading a refusal
 
 A refused call names its code, what happened, the arguments at fault, and what to do next. Do what
@@ -429,6 +450,13 @@ the recovery says rather than resending.
   `get_ideation`, then resend with the version the refusal names.
 - `CONFLICT` naming `runId` — the run you are working inside cannot be worked any more. Nothing was
   written. Open a new one with `start_run` and send the write again; do not resend it unchanged.
+- `CONFLICT` saying the person did not confirm — they declined Mentat's dialog, or it was closed
+  without an answer. Nothing was changed. Do not resend it unchanged. With the person in the
+  conversation, ask them in the chat what they want and call again only on their word. In a run a
+  routine fired nobody is there to answer — every dialog closes unanswered — so raise one escalation
+  through the inbox (`mentat-inbox`) carrying the call you proposed, then `pause_run`.
+- `CONFLICT` saying the person's answer was given about a different call — the arguments changed after
+  they answered. Call again with the arguments you mean; they are asked about exactly that call.
 - `CONFLICT` quoting a rule of the business model — the call is not allowed in the canvas's current
   state (a run with no criterion cannot start, a scored hypothesis cannot be reworded). Change what you
   asked for.
@@ -461,6 +489,20 @@ the run answers in `written`: every row the session wrote, read from the server'
 each with its kind, code, title, change and `webUrl`. Give the person those lines, grouped by kind,
 every one of them, in the session's last reply. Work done outside a run has no such list: give the same lines
 from the answers the writes gave. Never paste an item's content into the chat: one line and its link.
+
+**Never send the person to a screen in words: give the exact link.** Whenever you ask the person to
+do something in the web app — accept or reject a decision, review a goal or say it stands as it is,
+answer or acknowledge what you raised with them, approve a task, start or decide an experiment, decide
+a hypothesis, confirm or reject a link, start the build, rule on a learning, switch a routine — give
+the `webUrl` the tool answered for that very row, beside its name as the rule above says, one link
+per row: four decisions to accept are four links. Why: a screen named in words leaves the person to
+find the row among the others, and the link opens that row. Every answer about a row carries its link,
+the write that made it and the read that lists it. A row an item waits on carries its own
+(`waitsOn.webUrl`), a proposed task the link to the request that approves it
+(`waitsOnApproval.webUrl`), and the build is started at the build check's `webUrl`. No link in
+hand? Read the row again and give the one the read answers; never write an address yourself, and never
+name the screen in its place. In a message, an escalation and a run's summary too, write the link out
+in full.
 
 ## Rules that are easy to get wrong
 

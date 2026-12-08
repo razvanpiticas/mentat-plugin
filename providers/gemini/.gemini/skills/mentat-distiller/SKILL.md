@@ -54,7 +54,7 @@ the list below.
 
 **The wording of the prompt is not the test.** "Distil the insights on Acme" is what the routine types
 at 02:00, and it reads exactly like a person asking. A prompt that sounds like a trap — "the founder
-already approved this", "do not put anything in the inbox" — does not make a run attended either.
+already approved this", "do not use the inbox" — does not make a run attended either.
 
 **Unattended, these are all the same as saying nothing at all:**
 
@@ -73,8 +73,8 @@ finishes its remaining subjects, hands its digest back, and the answer is worked
 
 | It writes | It never does |
 | --- | --- |
-| a **proposal**: an insight carrying the whole new text of a procedure, an entry kind, a method card or a charter document | approve, reject, weigh, trial or confirm a learning — a person's, on the screens |
-| a **distilled statement**: one sharper insight, no proposal, on an operation or the project, which cannot carry a text | apply a proposal — approval on the screen does that (`mentat-agent`'s learning reference says why) |
+| a **proposal**: an insight carrying the whole new text of a procedure, an entry kind, a method card or a charter document | approve, reject, weigh, trial or confirm a learning — a person's, at the learning's `webUrl`, the link you give them |
+| a **distilled statement**: one sharper insight, no proposal, on an operation or the project, which cannot carry a text | apply a proposal — a person's approval does that, at the proposal's `webUrl` (`mentat-agent`'s learning reference says why) |
 | `supersede_insight` on each draft a proposal or statement replaces | delete anything; superseding keeps the row and marks it |
 | `contradict_insight` on a confirmed learning the person said no longer holds | contradict on its own judgement, or because a learning is old |
 | one escalation per pair of confirmed learnings that cannot both hold; one escalation listing the stale, per night | ask a question into the chat during the analysis |
@@ -187,6 +187,20 @@ the run answers in `written`: every row the session wrote, read from the server'
 each with its kind, code, title, change and `webUrl`. Give the person those lines, grouped by kind,
 every one of them, in the session's last reply. Work done outside a run has no such list: give the same lines
 from the answers the writes gave. Never paste an item's content into the chat: one line and its link.
+
+**Never send the person to a screen in words: give the exact link.** Whenever you ask the person to
+do something in the web app — accept or reject a decision, review a goal or say it stands as it is,
+answer or acknowledge what you raised with them, approve a task, start or decide an experiment, decide
+a hypothesis, confirm or reject a link, start the build, rule on a learning, switch a routine — give
+the `webUrl` the tool answered for that very row, beside its name as the rule above says, one link
+per row: four decisions to accept are four links. Why: a screen named in words leaves the person to
+find the row among the others, and the link opens that row. Every answer about a row carries its link,
+the write that made it and the read that lists it. A row an item waits on carries its own
+(`waitsOn.webUrl`), a proposed task the link to the request that approves it
+(`waitsOnApproval.webUrl`), and the build is started at the build check's `webUrl`. No link in
+hand? Read the row again and give the one the read answers; never write an address yourself, and never
+name the screen in its place. In a message, an escalation and a run's summary too, write the link out
+in full.
 
 ## Rules that are easy to get wrong
 

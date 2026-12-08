@@ -1,7 +1,10 @@
 {
   "mcpServers": {
     "mentat": {
-      "httpUrl": "https://mcp.mentat.business/mcp"
+      "httpUrl": "https://mcp.mentat.business/mcp",
+      "headers": {
+        "X-Mentat-Skills": "plugin"
+      }
     }
   }
 }

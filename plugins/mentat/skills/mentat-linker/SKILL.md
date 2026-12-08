@@ -1,8 +1,8 @@
 ---
 name: "mentat-linker"
-description: "Gives the links the server drew between rows that read alike their meaning — type the links with the word that fits, its direction, and for increases and decreases how much. Use it before end_run on the rows a run wrote, nightly over the whole project when the Nightly linker routine fires, and when a person says \"type the links\" or asks what the related links mean. It never confirms or rejects a link and never merges two rows: those are a person's, on the links screen."
+description: "Gives the links the server drew between rows that read alike their meaning — type the links with the word that fits, its direction, and for increases and decreases how much. Use it before end_run on the rows a run wrote, nightly over the whole project when the Nightly linker routine fires, and when a person says \"type the links\" or asks what the related links mean. It never confirms or rejects a link and never merges two rows: those are a person's, each reached by the link's own address."
 argument-hint: "<project> [runId]"
-allowed-tools: "mcp__mentat__list_untyped_links, mcp__mentat__type_link, mcp__mentat__get_block, mcp__mentat__get_neighbours, mcp__mentat__get_customer_segment, mcp__mentat__get_value_proposition, mcp__mentat__get_product, mcp__mentat__get_competitor_record, mcp__mentat__get_hypothesis, mcp__mentat__get_experiment, mcp__mentat__get_run, mcp__mentat__observe_run, mcp__mentat__get_project, mcp__mentat__list_projects, mcp__mentat__list_portfolios"
+allowed-tools: "mcp__plugin_mentat_mentat__list_untyped_links, mcp__plugin_mentat_mentat__type_link, mcp__plugin_mentat_mentat__get_block, mcp__plugin_mentat_mentat__get_neighbours, mcp__plugin_mentat_mentat__get_customer_segment, mcp__plugin_mentat_mentat__get_value_proposition, mcp__plugin_mentat_mentat__get_product, mcp__plugin_mentat_mentat__get_competitor_record, mcp__plugin_mentat_mentat__get_hypothesis, mcp__plugin_mentat_mentat__get_experiment, mcp__plugin_mentat_mentat__get_run, mcp__plugin_mentat_mentat__observe_run, mcp__plugin_mentat_mentat__get_project, mcp__plugin_mentat_mentat__list_projects, mcp__plugin_mentat_mentat__list_portfolios"
 ---
 
 # Mentat linker
@@ -55,8 +55,8 @@ Step 1 never starts without a run id, and start_run and end_run are never called
    this organisation's own, each with the sentence that says what it means. Read the meanings once
    per session; the organisation's own row comes first under a shared code, and it is the one meant.
 2. **Skip a possible duplicate.** `isPossibleDuplicate` true means the two rows may be one thing
-   written twice. Do not type it, do not merge anything: put it in the report. A person decides that
-   on the links screen.
+   written twice. Do not type it, do not merge anything: put it in the report with its `webUrl`,
+   the link where a person confirms or rejects it.
 3. **Read the two passages.** Most links are settled by them: they are what the embedder matched
    on. Decide what one row does to the other in one sentence with the two titles in it.
 4. **Read whole when the quotes are not enough** — one passage is null, or the sentence will not
@@ -154,6 +154,20 @@ the run answers in `written`: every row the session wrote, read from the server'
 each with its kind, code, title, change and `webUrl`. Give the person those lines, grouped by kind,
 every one of them, in the session's last reply. Work done outside a run has no such list: give the same lines
 from the answers the writes gave. Never paste an item's content into the chat: one line and its link.
+
+**Never send the person to a screen in words: give the exact link.** Whenever you ask the person to
+do something in the web app — accept or reject a decision, review a goal or say it stands as it is,
+answer or acknowledge what you raised with them, approve a task, start or decide an experiment, decide
+a hypothesis, confirm or reject a link, start the build, rule on a learning, switch a routine — give
+the `webUrl` the tool answered for that very row, beside its name as the rule above says, one link
+per row: four decisions to accept are four links. Why: a screen named in words leaves the person to
+find the row among the others, and the link opens that row. Every answer about a row carries its link,
+the write that made it and the read that lists it. A row an item waits on carries its own
+(`waitsOn.webUrl`), a proposed task the link to the request that approves it
+(`waitsOnApproval.webUrl`), and the build is started at the build check's `webUrl`. No link in
+hand? Read the row again and give the one the read answers; never write an address yourself, and never
+name the screen in its place. In a message, an escalation and a run's summary too, write the link out
+in full.
 
 ## Rules that are easy to get wrong
 

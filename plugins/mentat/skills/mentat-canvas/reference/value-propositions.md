@@ -263,11 +263,12 @@ fields ([entries.md](entries.md)). One that is not is a risk about our value pro
 nothing answers is a risk about the value proposition with no factor, named by `write_promise`.
 
 A concept, use case, drawing and promise carry their pictures through their prompts: the part is
-written first with the prompt, then the picture goes up through `request_picture_upload` with the
-slot `ConceptNapkinSketch`, `ConceptSetAsideNapkinSketch` (naming the concept set aside's `id` as
-`drawingFrameId`), `UseCaseVisual`, `ProductDiagram`, `DrawingFrameWireframe` (naming the frame's id
-from the drawing just written as `drawingFrameId`) or `PromiseNapkinSketch`, and the value
-proposition's id as `ownerId`. A part written again with the same prompt keeps its picture; another
+written first with the prompt, then the picture goes up through `request_picture_upload` (or, with no
+shell, its SVG markup through `upload_svg_picture`) with the slot `ConceptNapkinSketch`,
+`ConceptSetAsideNapkinSketch` (naming the concept set aside's `id` as `drawingFrameId`),
+`UseCaseVisual`, `ProductDiagram`, `DrawingFrameWireframe` (naming the frame's id from the drawing
+just written as `drawingFrameId`) or `PromiseNapkinSketch`, and the value proposition's id as
+`ownerId`. A part written again with the same prompt keeps its picture; another
 prompt drops it.
 
 | Refused | Because |

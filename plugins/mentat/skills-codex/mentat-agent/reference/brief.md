@@ -27,7 +27,7 @@ its own procedures instead of the group's gets its own, not both.
 | `title`, `description` | What winning is, and the method for getting there |
 | `metricName`, `metricUnit`, `metricTarget`, `metricDirection` | The number, its unit, what it must reach, and whether reaching it means at least or at most |
 | `deadline` | The date the target is judged against |
-| `status` | `Planned`, `Active`, `Achieved`, `Missed` or `Abandoned` |
+| `status` | `Planned`, `Active`, `Achieved` or `Missed`. Never `Abandoned`: an abandoned goal is left out of the brief |
 | `latestValue`, `latestAsOf`, `latestSource` | The most recent measurement, the date it was true, and where it came from. All three null when nobody has measured |
 | `ownerUserId`, `ownerAgentId` | Who is accountable. One of the two at most |
 | `isMine` | Whether that owner is you |
@@ -39,6 +39,10 @@ to help the person write one — you cannot write it yourself.
 
 The same fields as the mission, plus `parentGoalId`, and a metric that may be absent: an objective may
 be qualitative. `isMine` is what you plan from.
+
+Only the goals still current: count objectives from this list. `abandonedGoalsLeftOut` is how many
+abandoned goals the brief left out, an abandoned mission included; `list_goals(projectId,
+includeAbandoned: true)` lists them with the day and the reason each was abandoned.
 
 ## `team` — the Key Resources block's people and agents
 

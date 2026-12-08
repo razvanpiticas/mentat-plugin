@@ -1,6 +1,6 @@
 ---
 name: "mentat"
-description: "The front door to Mentat and the connection under every other Mentat skill. Invoked with nothing, it signs in, wakes the venture's Chief Executive, says where the venture stands and what happened last, proposes the one thing that should happen next, and offers everything else the plugin can do. Use when the person types the Mentat command alone, asks \"where do we stand\", \"what's next\", \"what can you do\", or for a menu; when a Mentat tool refuses a call; or when connecting a harness to the Mentat server."
+description: "The front door to Mentat and the connection under every other Mentat skill. Invoked with nothing, it signs in, wakes the venture's Chief Executive, says where the venture stands and what happened last, proposes the one thing that should happen next, and offers everything else Mentat can do. Use when the person types the Mentat command alone, asks \"where do we stand\", \"what's next\", \"what can you do\", or for a menu; when a Mentat tool refuses a call; or when connecting a harness to the Mentat server."
 ---
 
 # Mentat
@@ -198,12 +198,12 @@ Every call is also tenant-scoped from the caller's token. A caller who belongs t
 
 ## The tools
 
-One hundred and ninety-three tools, all over BusinessIntelligence: forty-seven reads (portfolios,
+Two hundred tools, all over BusinessIntelligence: forty-eight reads (portfolios,
 projects, where a project stands, the canvas, one block by code, one entry whole, one customer segment, one value
 proposition by its sections, our product and its features, one competitor's record, the idea, one hypothesis, one experiment, the method cards, one procedure of the method
 catalogue, a project's plan, its runs, its agents, routines and goals, its learnings, its board, its
 change log, its decision ledger, and the three ways of finding a row nobody knows the code of) and
-one hundred and forty-six writes (entries — our product, its features and sub-features among them —, segments and their parts, end user profiles and
+one hundred and fifty-two writes (entries — our product, its features and sub-features among them —, segments and their parts, end user profiles and
 personas, value maps, the design of our value proposition and fit, competitors, their records and the Strategy Canvas, the idea, hypotheses, experiments, evidence, questions, risks, ideas,
 contradictions, insights, the plan's rows, runs, method gates, agents, routines and goals, the
 board's jobs, escalations, messages and decisions). The full table with permissions and which tools take which version
@@ -267,6 +267,20 @@ the run answers in `written`: every row the session wrote, read from the server'
 each with its kind, code, title, change and `webUrl`. Give the person those lines, grouped by kind,
 every one of them, in the session's last reply. Work done outside a run has no such list: give the same lines
 from the answers the writes gave. Never paste an item's content into the chat: one line and its link.
+
+**Never send the person to a screen in words: give the exact link.** Whenever you ask the person to
+do something in the web app — accept or reject a decision, review a goal or say it stands as it is,
+answer or acknowledge what you raised with them, approve a task, start or decide an experiment, decide
+a hypothesis, confirm or reject a link, start the build, rule on a learning, switch a routine — give
+the `webUrl` the tool answered for that very row, beside its name as the rule above says, one link
+per row: four decisions to accept are four links. Why: a screen named in words leaves the person to
+find the row among the others, and the link opens that row. Every answer about a row carries its link,
+the write that made it and the read that lists it. A row an item waits on carries its own
+(`waitsOn.webUrl`), a proposed task the link to the request that approves it
+(`waitsOnApproval.webUrl`), and the build is started at the build check's `webUrl`. No link in
+hand? Read the row again and give the one the read answers; never write an address yourself, and never
+name the screen in its place. In a message, an escalation and a run's summary too, write the link out
+in full.
 
 ## Rules that are easy to get wrong
 

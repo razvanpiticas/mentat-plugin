@@ -32,6 +32,12 @@ one — the older row stays, because when a number was believed is part of the r
 The goal's current value is the latest by `asOf`, so recording a measurement for last month today does
 not overwrite this month's.
 
+Each measurement keeps the unit it was taken in (`unit`): the goal's unit on that day. When a goal is
+later counted in another unit, the measurements taken before stay in its history in their own unit and
+none of them is its current value. `latest` is then empty and `isMet` false until a measurement is
+recorded in the new unit. Never read an older measurement against a target in another unit: 0
+`customers` is not 0 `USD a month`.
+
 **The source is the point.** "PrestaShop orders export 2026-09-01", "Finestore's filing", "the founder
 in conversation on 12 September" are all sources. "Estimated" is not, and neither is a number you
 worked out yourself. If you cannot name where a figure came from, you do not have a figure — ask. A
@@ -41,7 +47,7 @@ price". The server does not copy an experiment's metric onto a goal; you record 
 ## Is the number met
 
 `list_goals` answers `isMet` on every goal with a metric: whether its latest reading meets its target
-in its direction. Read it rather than working it out; the goals page draws the goal from it — on
+in its direction. Read it rather than working it out; the web app draws the goal from it — on
 paper until it is met, the plate once it is.
 
 ## Staleness
@@ -97,7 +103,7 @@ id) and the run that changed it. A rewrite that moves a figure carries what chan
 of a segment's, a job's, a value proposition's or a Strategy Canvas's figures), and the reason then says it: "Total addressable market of the
 beachhead changed: 1,330 developers became 25,000." The review keeps the two apart (`changedFrom`, `changedTo`), and the
 row under the goal's Rests on reads "Changed on 31 Oct: it was 1,330 developers." The mark stays until a person accepts or rejects a proposed change, or
-says on the goals page that the goal stands as it is.
+says the goal stands as it is, at the goal's `webUrl` (`list_goals`), the link you give them.
 
 ## A change to a goal
 
@@ -112,13 +118,29 @@ goalId?, parentGoalId?, title?, description?, metric?, deadline?, reason, figure
 
 Every kind carries `reason`, naming what changed — the entry and the operation, the experiment, the
 hypothesis — and answers a decision, `Proposed`, titled with the goal and the change; the goal reads as
-it did until the person accepts it on the decisions tab, and a rejection leaves it as it is. Both clear
-the mark to review. A goal counted in another unit is not changed: propose a new objective for the new
-unit, which is what the refusal says when you try.
+it did until the person accepts it at the decision's `webUrl`, the link you give them, one for each decision proposed, and a rejection leaves it as it is. Both clear
+the mark to review.
+
+A goal counted in another unit is a `Change` too, the mission included, whatever it has measured: send
+the whole `metric` with the new unit and one figure line for it, `{ label: "Counted in", was:
+"customers", becomes: "USD a month" }`. Once accepted, the goal has no latest reading; record one in the
+new unit when the person gives the figure.
+
+## Abandoned goals
+
+An abandoned goal is not an objective. `list_goals` answers the goals the project is working to in
+`current`, and that tree is what you count objectives from and propose work from. The abandoned goals
+are left out and counted in `abandonedLeftOut`; the brief leaves them out too and counts them in
+`abandonedGoalsLeftOut`. `list_goals(projectId, includeAbandoned: true)` lists them apart in
+`abandoned`, each with `abandonment`: the day (`ruledAtUtc`) and the `reason`. Read them when the person
+asks what was dropped, and before proposing an objective that was already abandoned once.
+
+An objective still current under a goal that was abandoned stays in `current`, under the nearest
+current goal above it.
 
 ## What you may not do
 
-Creating a goal outside the mission set at a project's creation and the mission and roadmap review, editing one, assigning its owner and moving it along
-its status are the person's work on the goals screen; update_goal and set_goal_status are refused to
-an agent, and set_goal_status refuses `Abandoned` to everybody. Accepting a decision is the person's, your own proposal included. You read goals, you measure
-them, you put work behind them, you draw what they rest on, and you propose their changes.
+Creating a goal outside the mission set at a project's creation and the mission and roadmap review, editing one, assigning its owner, moving it along
+its status and deleting it are the person's work, on the goal at its `webUrl`; update_goal, set_goal_status and delete_goal are refused to
+an agent, and set_goal_status refuses `Abandoned` to everybody. A person edits every goal that is not abandoned, the mission included: its title, description, metric, deadline and owner, and its status, where a goal achieved or missed can be taken up again as `Active`. A person deletes any goal, the mission and an abandoned one included; deleting takes its readings, its reviews, its proposed changes and its links, and the objectives under it only when the person says so. The decisions that changed it stay. Accepting a decision is the person's, your own proposal included. You read goals, you measure
+them, you put work behind them, you draw what they rest on, and you propose their changes. A goal the venture gives up on you propose as `Abandon`, never as a deletion: an abandoned goal keeps its reason, a deleted one keeps nothing.

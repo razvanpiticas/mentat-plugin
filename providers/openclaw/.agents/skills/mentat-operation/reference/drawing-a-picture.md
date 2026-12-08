@@ -33,19 +33,30 @@ A real end user gets a picture only when what the person agreed to be kept inclu
 the owner's last write in the step: a rewrite of the persona takes its picture off, and a rewrite of
 an idea or a part with another prompt drops the picture drawn from the old one.
 
-**2. The picture**, which depends on what this agent can do:
+**2. Can you run a shell command?** A terminal, Bash or PowerShell, in which `curl` runs. Answer it
+before you draw, from the tools this session has, never by trying: it decides what you draw and how
+the picture travels.
+
+- **Yes**: draw the picture with any image tool you have, or write it as an SVG file, and send the file
+  to an upload link (step 4). A coding agent working in a project on the person's machine has one.
+- **No**, as in a chat on claude.ai or in the Claude desktop app with no terminal: draw it as an SVG,
+  whatever image tool you have, and send its markup as text with `upload_svg_picture` (step 5). A
+  picture an image tool made is a file, and a file needs a shell to travel.
+
+**3. The picture**, which depends on what this agent can do:
 
 OpenClaw has no image tool here: write the picture yourself as an SVG, as below.
 
-**With no image tool, an SVG written from the prompt.** The same prompt, drawn in code. The file
-opens with `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">` — the root is `svg` in
-the SVG namespace, or it is not read as an image — with no DOCTYPE, flat shapes and gradients only,
-no text, no script, no event handler, no external link or font. Write it to a file named for what it
-shows, such as `persona.svg` or `promise-napkin-sketch.svg`.
+**With no image tool, or no shell, an SVG written from the prompt.** The same prompt, drawn in code.
+The markup opens with `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">` — the root
+is `svg` in the SVG namespace, or it is not read as an image — with no DOCTYPE, flat shapes and
+gradients only, no text, no script, no event handler, no external link or font. With a shell, write
+it to a file named for what it shows, such as `persona.svg` or `promise-napkin-sketch.svg`. With none,
+keep it to 32,768 characters, the most one tool call carries: fewer, larger shapes rather than detail.
 
-**3. Send the file to an upload link, never as text.** The picture's bytes never pass through the
-conversation: one wrong character copied by hand and the file is not an image, and a photo is
-millions of characters.
+**4. With a shell: send the file to an upload link, never as text.** The picture's bytes never pass
+through the conversation: one wrong character copied by hand and the file is not an image, and a
+photo is millions of characters.
 
 1. Ask for the link: `request_picture_upload(projectId, canvasVersion, slot, ownerId,
    drawingFrameId, fileName, runId)` — the slot and its owner from the table, `drawingFrameId` only
@@ -55,20 +66,31 @@ millions of characters.
 2. Send the file as the whole body of one PUT, with no token and nothing else:
    `curl -sS -X PUT --data-binary @persona.png "<uploadUrl>"` — the same on Windows, macOS and Linux;
    quote the address. The answer is `{"canvasVersion": N}`: the next write sends `N`.
-3. Report where the picture now shows: the Persona section, the idea, or the part of the value
-   proposition the slot belongs to.
 
 The link takes one picture, recorded as yours inside this run. A refused PUT leaves it usable until it
-expires: fix the file and send it to the same link. A picture sent to a slot that already holds one
-replaces it. `remove_picture` with the same slot, owner and frame takes a picture off and keeps its
-prompt; take one off only when the step or the person says so.
+expires: fix the file and send it to the same link.
 
-A refusal says what to change: "The picture is 30.0 MB; the limit is 25 MB.", "A picture is a PNG,
-JPEG, WebP or SVG image.", "An SVG picture holds no script, event handler or external link." The
-second, on an `.svg`, means the file is not an SVG drawing: its root is not `svg`, or not in the
-`http://www.w3.org/2000/svg` namespace, or the XML is malformed or declares a DOCTYPE. A refusal
-naming the slot means the owner does not hold it, or the frame is missing or not wanted: send the
-owner and the frame the table says. A `CONFLICT` naming the canvas version means the canvas moved
-after the link was issued: ask for a new link at the version the refusal names and send the file
-again. A link that expired, or whose run ended, is refused the same way: ask for a new one, inside an
-open run. The prompt is already saved.
+**5. With no shell: send the SVG's markup.** `upload_svg_picture(projectId, canvasVersion, slot,
+ownerId, drawingFrameId, fileName, svgMarkup, runId)` — the slot, owner and frame as for the link,
+`fileName` the name it is kept under, such as `persona.svg`, `svgMarkup` the whole markup from step 3,
+the `canvasVersion` the owner's write answered. It is stored exactly as that SVG file sent to a link
+would be: the same checks, recorded as yours inside this run. The answer is `{"canvasVersion": N}`:
+the next write sends `N`. Never send markup this way when you can run a shell.
+
+**6. Report where the picture now shows**: the Persona section, the idea, or the part of the value
+proposition the slot belongs to, on the page the owner's write answered as `webUrl`.
+
+A picture sent to a slot that already holds one replaces it. `remove_picture` with the same slot,
+owner and frame takes a picture off and keeps its prompt; take one off only when the step or the
+person says so.
+
+A refusal says what to change, the same way for a file and for markup: "The picture is 30.0 MB; the
+limit is 25 MB.", "A picture is a PNG, JPEG, WebP or SVG image.", "An SVG picture holds no script,
+event handler or external link." The second, on an SVG, means it is not an SVG drawing: its root is
+not `svg`, or not in the `http://www.w3.org/2000/svg` namespace, or the XML is malformed or declares a
+DOCTYPE. Markup over 32,768 characters is refused naming `svgMarkup` before anything is sent: draw it
+again with fewer shapes. A refusal naming the slot means the owner does not hold it, or the frame is
+missing or not wanted: send the owner and the frame the table says. A `CONFLICT` naming the canvas
+version means the canvas moved: for a file, ask for a new link at the version the refusal names and
+send the file again; for markup, send it again at that version. A link that expired, or a run that
+ended, is refused the same way: ask again, inside an open run. The prompt is already saved.

@@ -108,8 +108,8 @@ Body:
 > each}. Rows I would add to the plan, right after the last row below the build: {each operation to
 > run again by slug, with its tier}, then a row of hypotheses-mapping-and-experiments-design, so the
 > experiments are designed again from what those rows change. Reply "add the rows" and the next firing
-> adds them, add them yourself on the roadmap screen, or say what to do instead. Acknowledging without
-> a word adds them.
+> adds them, add them yourself on the plan ({the build check's `webUrl`}), or say what to do instead.
+> Acknowledging without a word adds them.
 
 ## Reading the answer, next firing
 

@@ -1,6 +1,6 @@
 ---
 name: "mentat-canvas"
-description: "Reads and writes a Mentat project's business model canvas through the Mentat MCP tools — entries on blocks and inside other entries, the customer segments' trees with their parts, end user and context profiles with their gaps and high-value jobs, personas, our product with its features and sub-features, value propositions with their value maps, fit and design — concept with the concepts set aside, use case with its barriers, the features tied to it, drawing, quantified value, brochure, promise and landing page copy, with the landing page document compiled from it — and our business as it is today, the Competitive Landscape's competitors of three models with their records and coverage rows, the Strategy Canvas of each profile and the Core, the project's idea, hypotheses, experiments, evidence, questions, risks, ideas, contradictions and project insights — and the mechanics of a project's roadmap and runs: the plan's rows and its tier dates, the run tools and the work items they move, the build check and pivots. The low-level skill every other Mentat skill reads and writes the canvas through: it knows the write loop, the versions, the run id and the refusals, and nothing of the method. Use it for any read or write by code on a canvas or a plan, whoever asks for it."
+description: "Reads and writes a Mentat project's business model canvas through the Mentat MCP tools — entries on blocks and inside other entries; the customer segments with their parts, end user and context profiles, gaps, high-value jobs and personas; our product and its features; value propositions with their value maps, fit, concept, use case, drawing, quantified value, promise and landing page copy; our business as it is today; the Competitive Landscape's competitors, records, coverage rows and Strategy Canvases; the project's idea, hypotheses, experiments, evidence, questions, risks, ideas, contradictions and project insights — and the mechanics of a project's plan and runs: its rows and tier dates, the run tools and the work items they move, the build check and pivots. The low-level skill every other Mentat skill reads and writes the canvas through: it knows the write loop, the versions, the run id and the refusals, and nothing of the method. Use it for any read or write by code on a canvas or a plan."
 ---
 
 # Mentat canvas
@@ -150,8 +150,9 @@ taking the segment's or the profile's id and `canvasVersion`: `set_customer_segm
 not the change. Each but `write_gaps` and `write_adjacent_markets` answers the segment with its parts
 and its end user profile in short: every job, pain, gain, gap, alternative and criterion by code, the
 persona by name; `get_entry` reads an item whole with its marks, `get_customer_segment` the profile. A picture is the exception, the persona's as every other: `request_picture_upload`
-names the slot and its owner and answers a link, the file goes to it from disk with one `curl` PUT, and
-`remove_picture` takes it off, keeping its prompt. `rerank_entries` puts every
+names the slot and its owner and answers a link, the file goes to it from disk with one `curl` PUT; an
+agent with no shell sends an SVG's markup instead with `upload_svg_picture`, to the same slot and owner,
+at most 32,768 characters; and `remove_picture` takes it off, keeping its prompt. `rerank_entries` puts every
 entry of one kind inside one owner (`ownerId`) in a new order; the order is the rank. With `blockId`
 instead it puts every card of one block in order, retired ones included.
 
@@ -177,7 +178,8 @@ the gaps and the openings. A pain says when its measure is known and no source g
 and the refusals are in [reference/entries.md](reference/entries.md).
 
 A beachhead is proposed, never marked: `choose_beachhead` writes its part and its decision, and an
-agent's decision waits on the decisions tab for a person to accept it. A beachhead is replaced by
+agent's decision waits for a person to accept it: give them `beachhead.decisionWebUrl` from the
+answer, the link that opens that decision. A beachhead is replaced by
 choosing the one that replaces it; it is never cleared.
 
 ## Value propositions and fit
@@ -293,7 +295,7 @@ signals, and every statement of the idea are read with `get_ideation` and writte
 tools, each taking `ideationVersion`. Never write the idea as a block entry. The statement names its
 riskiest part — `riskiestPart` on `propose_ideation_revision`, the reason in `why` — and no hypothesis is
 written for it: the operations that work on that part later write those. An agent's statement is
-proposed; a person accepts it on the decisions tab.
+proposed; a person accepts it at the revision's `decisionWebUrl`, the link you give them.
 
 ## Status says how true an entry is, so choose it honestly
 
@@ -411,6 +413,25 @@ gates or pivot on your own judgement.
 The exact tier names, row statuses, the verdict rule per validation level, the checkpoint payload
 convention and two worked runs are in [reference/roadmap-and-runs.md](reference/roadmap-and-runs.md).
 
+## When Mentat asks the person itself
+
+Fifteen calls are the person's: the six deletions (`delete_entry`, `delete_hypothesis`,
+`delete_experiment`, `delete_evidence`, `erase_persona`, and a goal's, which only a person makes),
+their own decisions (`decide_hypothesis`,
+`apply_pivot`, `cancel_run`, and, through the skills that make them, recording a decision of the
+business, customising or changing a method card, and confirming or rejecting a link), and
+`start_experiment` when the experiment spends money or needs the person's hands. On a client that can show it, a confirmation dialog from Mentat may appear
+before one of them goes ahead: it names what will be deleted, with everything that goes with it, or the
+decision as it will be written, and the call goes ahead only when the person ticks it. On a client that
+cannot show it, nothing appears and the call goes through as sent.
+
+Your own ask stays. Propose the call in the chat and make it only on the person's word, as every rule
+here says: on a client without the dialog it is the only guard there is.
+
+When the organisation's plan refuses a call — it may not write, or search by meaning is off — Mentat may
+offer the person a link to the billing page. The call comes back on its own; if the plan still refuses
+it, you are answered with the usual refusal.
+
 ## Reading a refusal
 
 A refused call names its code, what happened, the arguments at fault, and what to do next. Do what
@@ -427,6 +448,13 @@ the recovery says rather than resending.
   `get_ideation`, then resend with the version the refusal names.
 - `CONFLICT` naming `runId` — the run you are working inside cannot be worked any more. Nothing was
   written. Open a new one with `start_run` and send the write again; do not resend it unchanged.
+- `CONFLICT` saying the person did not confirm — they declined Mentat's dialog, or it was closed
+  without an answer. Nothing was changed. Do not resend it unchanged. With the person in the
+  conversation, ask them in the chat what they want and call again only on their word. In a run a
+  routine fired nobody is there to answer — every dialog closes unanswered — so raise one escalation
+  through the inbox (`mentat-inbox`) carrying the call you proposed, then `pause_run`.
+- `CONFLICT` saying the person's answer was given about a different call — the arguments changed after
+  they answered. Call again with the arguments you mean; they are asked about exactly that call.
 - `CONFLICT` quoting a rule of the business model — the call is not allowed in the canvas's current
   state (a run with no criterion cannot start, a scored hypothesis cannot be reworded). Change what you
   asked for.
@@ -459,6 +487,20 @@ the run answers in `written`: every row the session wrote, read from the server'
 each with its kind, code, title, change and `webUrl`. Give the person those lines, grouped by kind,
 every one of them, in the session's last reply. Work done outside a run has no such list: give the same lines
 from the answers the writes gave. Never paste an item's content into the chat: one line and its link.
+
+**Never send the person to a screen in words: give the exact link.** Whenever you ask the person to
+do something in the web app — accept or reject a decision, review a goal or say it stands as it is,
+answer or acknowledge what you raised with them, approve a task, start or decide an experiment, decide
+a hypothesis, confirm or reject a link, start the build, rule on a learning, switch a routine — give
+the `webUrl` the tool answered for that very row, beside its name as the rule above says, one link
+per row: four decisions to accept are four links. Why: a screen named in words leaves the person to
+find the row among the others, and the link opens that row. Every answer about a row carries its link,
+the write that made it and the read that lists it. A row an item waits on carries its own
+(`waitsOn.webUrl`), a proposed task the link to the request that approves it
+(`waitsOnApproval.webUrl`), and the build is started at the build check's `webUrl`. No link in
+hand? Read the row again and give the one the read answers; never write an address yourself, and never
+name the screen in its place. In a message, an escalation and a run's summary too, write the link out
+in full.
 
 ## Rules that are easy to get wrong
 

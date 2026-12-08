@@ -133,7 +133,7 @@ asks and what the step shows under "It asked you" (null on a step that asks noth
 whose founder-facing words were never written: ask in the purpose's words then). `get_procedure`
 answers both. The answer goes on the step's checkpoint as `founderAnswer`. An `Always` step checkpointed without one is
 refused with its question: "Step choose-how-the-persona-is-made asks the founder: … Send their answer as founderAnswer." A
-step that asks nothing refuses an answer. A run a routine fired asks in the inbox instead:
+step that asks nothing refuses an answer. A run a routine fired raises the question with the person instead:
 `raise_escalation` with the step's `procedureId` and an `answerHint` — one line of at most 160
 characters saying what a good answer holds, shown in the empty answer field; refused on a verdict
 proposal and on a message — pauses the run, the person's answer becomes the step's
@@ -177,7 +177,7 @@ anyway, recorded on the run as started while the build was held, and is a person
 Every operation row worked has its item on the board, of type `Operation`, and every experiment its
 item of type `Experiment`. The server writes them and moves them with their runs: `start_run` on a row
 answers the row's item, its id and code, and writes a sub-item per step; a checkpoint closes the step's
-sub-item; a step's question or a verdict proposal waiting in the inbox shows the item `Blocked` or in
+sub-item; a step's question or a verdict proposal waiting for the person shows the item `Blocked` or in
 review; the ending puts it in `Done`. Nobody moves such an item by hand, and no run is opened on it as a
 task. A person or an agent may add a task under it — create_work_item with `parentOperationId` the
 row, even before it is started — and comment on it.
@@ -196,7 +196,7 @@ works out to beside each beachhead TAM the goal rests on: "Works out to 129 cust
 taken off with unlink_from_goal and drawn again with it.
 
 When a step rewrites an entry or a hypothesis a goal rests on, its `checkpoint_run` answers that goal under `goalsToReview`, with the entry and
-the operation as the reason, and the goals page marks it to review. A write that moves a figure there
+the operation as the reason, and the goal is marked to review. A write that moves a figure there
 sends `whatChanged: { from: "1,330 developers", to: "25,000" }`, each one line: the reason reads
 "… changed: 1,330 developers became 25,000." and the row under Rests on "Changed on 31 Oct: it was 1,330
 developers." Nothing changes on the goal: a

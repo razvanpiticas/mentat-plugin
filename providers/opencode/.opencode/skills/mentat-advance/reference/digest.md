@@ -6,12 +6,15 @@ Four short blocks, in this order:
 
 1. **Where the plan stood** — tier, status, the row last finished, the next row as the rule found it (position, slug or idea code), the build check line — held, due, the rows left before it. One or two sentences.
 2. **What this firing did** — the rule that fired (by number and in words); the row or the task worked and its run id; what was written, by code, grouped by block; hypotheses raised (codes); the build check recorded, if any, and the rows it added; the job written, if any. "The plan is finished" when rule 8 applied.
-3. **Where it stopped and why** — the ask raised, by title, and the row it is about; or "ran to its end".
+3. **Where it stopped and why** — the ask raised, by title, the row it is about and the ask's own link (its `webUrl`: the answer of the raise, or `waitsOn.webUrl` on the item that waits on it); or "ran to its end".
 4. **Waiting:** — one line per open ask, machine-readable, the last lines of the summary:
 
 ```
-Waiting: <ask title> · inbox <inboxItemId> · since <date> · <what unblocks it>
+Waiting: <ask title> · inbox <inboxItemId> · since <date> · <what unblocks it> · <the ask's webUrl>
 ```
+
+Why the link: the person reads this report and answers from it, and an ask named without its link
+leaves them to look for it among the others.
 
 Repeat every `Waiting:` line of the previous digest whose ask is still unanswered, marked "still waiting". A firing with nothing waiting writes `Waiting: nothing`.
 

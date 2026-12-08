@@ -1,8 +1,8 @@
 ---
 name: "mentat-advance"
-description: "Do the next row of the plan of a Mentat project, or the task a person handed to the agent — read where the plan stands, pick the one thing that comes next by the next-action rule, do it through the skill that owns it, and stop at every point that is a person's, leaving what waits in their inbox. Use when the Heartbeat routine fires, when the person says \"advance\", \"do the next one\" or \"what's next, do it\", and when a run paused on a person's answer has its answer."
+description: "Do the next row of the plan of a Mentat project, or the task a person handed to the agent — read where the plan stands, pick the one thing that comes next by the next-action rule, do it through the skill that owns it, and stop at every point that is a person's, leaving each ask that waits for them with its own link. Use when the Heartbeat routine fires, when the person says \"advance\", \"do the next one\" or \"what's next, do it\", and when a run paused on a person's answer has its answer."
 argument-hint: "<project name or id>"
-allowed-tools: "mcp__mentat__get_project, mcp__mentat__get_project_state, mcp__mentat__list_goals, mcp__mentat__get_roadmap, mcp__mentat__get_gate_status, mcp__mentat__list_runs, mcp__mentat__get_run, mcp__mentat__start_run, mcp__mentat__pause_run, mcp__mentat__list_work_items, mcp__mentat__get_work_item, mcp__mentat__create_work_item, mcp__mentat__transition_work_item, mcp__mentat__comment_on_work_item, mcp__mentat__set_roadmap_move_work_item, mcp__mentat__observe_run, mcp__mentat__end_run, mcp__mentat__start_experiment"
+allowed-tools: "mcp__plugin_mentat_mentat__get_project, mcp__plugin_mentat_mentat__get_project_state, mcp__plugin_mentat_mentat__list_goals, mcp__plugin_mentat_mentat__get_roadmap, mcp__plugin_mentat_mentat__get_gate_status, mcp__plugin_mentat_mentat__list_runs, mcp__plugin_mentat_mentat__get_run, mcp__plugin_mentat_mentat__start_run, mcp__plugin_mentat_mentat__pause_run, mcp__plugin_mentat_mentat__list_work_items, mcp__plugin_mentat_mentat__get_work_item, mcp__plugin_mentat_mentat__create_work_item, mcp__plugin_mentat_mentat__transition_work_item, mcp__plugin_mentat_mentat__comment_on_work_item, mcp__plugin_mentat_mentat__set_roadmap_move_work_item, mcp__plugin_mentat_mentat__observe_run, mcp__plugin_mentat_mentat__end_run, mcp__plugin_mentat_mentat__start_experiment"
 ---
 
 # Mentat advance
@@ -46,7 +46,7 @@ No routine named the run, so a person is reading. "Do it" in their request does 
 
 ## The loop
 
-1. **Read where the plan stands.** The brief's `mission` and `project` sections when you were handed one, else `list_goals(projectId)` for the mission and `get_project_state(projectId, runId)`: `status`, `roadmap` (`lastCompleted`, `inFlight`, `next`, `waitsForRelease`, `buildCheck`), `openItems`, `resolvedSinceLastRun`, `lastRun`. Then `get_roadmap(projectId)` once — the rows of both kinds in short, in order, the `roadmapVersion`; again from `fromPosition` only while `rowsLeftOut` is above 0 and no outstanding row was found yet — `get_gate_status(projectId)` — `isDue`, `standing`, `latestCheck` — and `list_work_items(projectId, type: "Task", assigneeAgentId: <the agent>)`, the tasks handed to the agent. Four reads, never more before deciding.
+1. **Read where the plan stands.** The brief's `mission` and `project` sections when you were handed one, else `list_goals(projectId)` for the mission, the root of `current`, and `get_project_state(projectId, runId)`: `status`, `roadmap` (`lastCompleted`, `inFlight`, `next`, `waitsForRelease`, `buildCheck`), `openItems`, `resolvedSinceLastRun`, `lastRun`. Then `get_roadmap(projectId)` once — the rows of both kinds in short, in order, the `roadmapVersion`; again from `fromPosition` only while `rowsLeftOut` is above 0 and no outstanding row was found yet — `get_gate_status(projectId)` — `isDue`, `standing`, `latestCheck` — and `list_work_items(projectId, type: "Task", assigneeAgentId: <the agent>)`, the tasks handed to the agent. Four reads, never more before deciding.
 2. **Remember the last firing.** `lastRun.summary` is the previous firing's digest. Its `Waiting:` lines name every ask that firing left open, each with its inbox row id; its `Decided:` lines name answers still in force. For each `Waiting:` line, look for the line with that id in `resolvedSinceLastRun`: found, the answer is in; not found, the ask still waits and is **not raised again**.
 3. **Decide, by the rule.** Read [reference/next-action.md](reference/next-action.md) now, whole, with the file tool — every call, never from memory of an earlier one. Walk its numbered rules from the top; the first that applies is the action, and there is exactly one action per call.
 4. **Do it, through its owner** — in a session, only after the person said yes to the question, and not one call earlier. Hand over what the rule says and nothing else. Record what you decided with `observe_run(projectId, runId, note)` on the firing's run before handing over — one line: the rule that fired, by number, and the row, task or build check it named.
@@ -71,7 +71,7 @@ A run this skill resumes is `Paused`; a `Running` one is another session's and i
 - the line for that id is in `resolvedSinceLastRun` → the answer is in. An attempt at a row: `mentat-operation` resumes it (`get_run`, `start_run` with `resumedFromRunId`, on from the last checkpoint); when the ask was a verdict proposal, the answered verdict goes on `end_run`; when it was a start that spends or needs the person's hands, the operation hands the answer to `mentat-experiment`, which calls `start_experiment` (or leaves the card designed on "do not"), and the operation then ends the row run. An experiment run of its own: `mentat-experiment` resumes it with the answer's line. Either way the firing's run is paused around it first, as the section above says, and the answered line travels with the handover.
 - no line → still waiting. Leave the run paused; one `Waiting:` line in the digest, and the call goes on down the rule: a task handed to the agent is still worked (rule 3). It stops at rule 6 when the next row is that paused row: the person's answer is the bottleneck.
 - an attempt at a row paused on a step's question to the founder, or on a verdict proposal, names no ask in its events — the raise itself paused it — and `get_run` shows the step that asked, or the digest's `Waiting:` line names the proposal's inbox row: holding the answer, it is in and `mentat-operation` resumes the run from it; without one, still waiting, as above.
-- a run on a task that waits on its `Blocked` escalation: the task's own row in the inbox; a `Waiting:` line, nothing else, even once that row is answered. Its answer reaches the task when a person moves it back to `Todo` or `InProgress`, and rule 3 then works it by resuming this run ([A task](#a-task), step 2), so it never stays `Paused` for good. A task a person closed instead leaves its paused run to them: cancelling a run is a person's.
+- a run on a task that waits on its `Blocked` escalation, the task's own ask: a `Waiting:` line, nothing else, even once that row is answered. Its answer reaches the task when a person moves it back to `Todo` or `InProgress`, and rule 3 then works it by resuming this run ([A task](#a-task), step 2), so it never stays `Paused` for good. A task a person closed instead leaves its paused run to them: cancelling a run is a person's.
 - a run on the project itself whose events name no ask is the paused half of an earlier firing, or a person's session: it waits on nobody. Leave it and say nothing of it.
 
 The answer is read as `mentat-inbox` says: a note is the answer; acknowledged without a note, the proposed answer stands — except a pivot, which is applied only on a note saying so, and only by `mentat-gate-check`.
@@ -94,8 +94,8 @@ An operation's item or an experiment's item is never a task here, whatever its c
 
 The next row may be a move: an adopted idea given its place in the plan. A move has no run; its state is the job that carries it out (`get_roadmap`, the row's `move.workItemId`).
 
-- **No job yet**: write one. `create_work_item(projectId, title: the idea's title, description: the idea's body and what "done" means for this move in one paragraph, priority, effort and goalValue rated against the other work, aboutKind: "RoadmapItems", aboutId: the row's id, runId)` — it lands `Proposed` with an approval request in the inbox. Then `set_roadmap_move_work_item(projectId, roadmapVersion, moveId: the row's id, workItemId, runId)`. Stop; the digest says the job waits for approval. Unattended, no message: the approval request is the row the person sees.
-- **A job that is `Proposed`**: stop; it waits for a person.
+- **No job yet**: write one. `create_work_item(projectId, title: the idea's title, description: the idea's body and what "done" means for this move in one paragraph, priority, effort and goalValue rated against the other work, aboutKind: "RoadmapItems", aboutId: the row's id, runId)` — it lands `Proposed` with an approval request raised beside it, which a person answers at the answer's `waitsOnApproval.webUrl`. Then `set_roadmap_move_work_item(projectId, roadmapVersion, moveId: the row's id, workItemId, runId)`. Stop; the digest says the job waits for approval, with that link. Unattended, no message: the approval request is the row the person sees.
+- **A job that is `Proposed`**: stop; it waits for a person. Attended, give the person `waitsOnApproval.webUrl` from `get_work_item`: the link to the row of the inbox that approves it. Why: a person told to "go to the inbox" has to find the row; the link opens it.
 - **A job that is `Todo` and assigned to this agent, or unassigned, or already `InProgress`**: work it now, in these five steps, in this order. Every step is done, every time; none is skipped because the job's description reads like a task for a person.
   1. **Read the job and the idea.** `get_work_item(projectId, workItemId)`: the description and the thread. The idea is on the move row: `move.ideaReferenceCode`, `move.ideaTitle`, `move.blockCode`.
   2. **Start it.** A `Todo` job: `transition_work_item(projectId, workItemId, status: "InProgress", runId)`. An `InProgress` one stays as it is.
@@ -150,16 +150,30 @@ each with its kind, code, title, change and `webUrl`. Give the person those line
 every one of them, in the session's last reply. Work done outside a run has no such list: give the same lines
 from the answers the writes gave. Never paste an item's content into the chat: one line and its link.
 
+**Never send the person to a screen in words: give the exact link.** Whenever you ask the person to
+do something in the web app — accept or reject a decision, review a goal or say it stands as it is,
+answer or acknowledge what you raised with them, approve a task, start or decide an experiment, decide
+a hypothesis, confirm or reject a link, start the build, rule on a learning, switch a routine — give
+the `webUrl` the tool answered for that very row, beside its name as the rule above says, one link
+per row: four decisions to accept are four links. Why: a screen named in words leaves the person to
+find the row among the others, and the link opens that row. Every answer about a row carries its link,
+the write that made it and the read that lists it. A row an item waits on carries its own
+(`waitsOn.webUrl`), a proposed task the link to the request that approves it
+(`waitsOnApproval.webUrl`), and the build is started at the build check's `webUrl`. No link in
+hand? Read the row again and give the one the read answers; never write an address yourself, and never
+name the screen in its place. In a message, an escalation and a run's summary too, write the link out
+in full.
+
 ## Rules that are easy to get wrong
 
 - **One thing per call.** The first rule that applies, done once. Not two rows, not a task and a row, not a row and a build check.
-- **A task handed to the agent comes before the plan**, the highest priority first, one per firing — and only a task, in `Todo` or `InProgress`. A question waiting in the inbox never holds it back.
+- **A task handed to the agent comes before the plan**, the highest priority first, one per firing — and only a task, in `Todo` or `InProgress`. A question still waiting for the person never holds it back.
 - **Read the plan, not only the position.** The position knows operations; a move standing before the next operation is the next row.
 - **A paused row is the next row, and its answer is the bottleneck.** Unanswered, this call stops at that row, after any task.
 - **The gates are checked once, before the build.** A tier whose rows are done opens with no gate: work the next row.
 - **A coming soon row is never run, and nothing after it is next.** `roadmap.next` is null and `roadmap.waitsForRelease` names it: say the released part of the plan is done and name what is coming. Why: it is not released, and the rows after it may need what it writes.
 - **A move's job that is yours to work gets its hypotheses.** Through `mentat-hypothesis`, every time, then the comment; left `InReview` or `InProgress`, `Blocked` only on a fact the job itself names.
-- **Never raise an ask twice.** The last digest's `Waiting:` lines are your memory; an ask with no answer is repeated in the digest, not in the inbox.
+- **Never raise an ask twice.** The last digest's `Waiting:` lines are your memory; an ask with no answer is repeated in the digest with its link, never raised again.
 - **You end only a task's run.** The owners end their own runs; `mentat-agent` ends the firing's run, after `mentat-linker` on it — every firing, one that did nothing included. The one run you pause is the firing's own, around a row or a task, and you resume it yourself.
 - **In a session, the question comes first.** No run call before the person answers it.
 - **Nothing on the canvas from here.** Entries, hypotheses, checks and pivots are their owners'.

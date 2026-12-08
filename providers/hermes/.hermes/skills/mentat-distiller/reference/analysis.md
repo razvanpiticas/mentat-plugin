@@ -47,8 +47,8 @@ escalation, by identifier, subject and title, asking which still hold.
 
 ## The digest
 
-Handed to `mentat-agent` for the run's summary; the person reads it in the inbox as the run
-report. In this order, plain lines, counts first:
+Handed to `mentat-agent` for the run's summary; the person reads it as the run report, and rules on
+each proposal from the link beside it, its `webUrl`. In this order, plain lines, counts first:
 
 - the window or the subject, and how many learnings were read, of which how many drafts;
 - how many were folded together, and into what: each distillate by identifier, subject and title,

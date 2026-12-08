@@ -79,9 +79,10 @@ Statuses: Proposed, Exploring, Adopted, Rejected. An adopted idea usually become
 the entry and say in its body which idea it came from.
 
 An idea can carry a sketch: `picturePrompt` is the prompt it is drawn from, and the sketch itself goes
-up through `request_picture_upload` with the slot `IdeaSketch` and the idea's id as `ownerId`, after the
-idea is written. A rewrite sends the prompt again: one left out or changed drops the sketch drawn from
-the old prompt. An adopted or rejected idea takes no sketch.
+up through `request_picture_upload` (or, with no shell, its SVG markup through `upload_svg_picture`)
+with the slot `IdeaSketch` and the idea's id as `ownerId`, after the idea is written. A rewrite sends
+the prompt again: one left out or changed drops the sketch drawn from the old prompt. An adopted or
+rejected idea takes no sketch.
 
 ## Contradictions
 
