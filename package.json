@@ -1,6 +1,6 @@
 {
   "name": "mentat",
-  "version": "0.7.14+b1bf85653144",
+  "version": "0.7.14+d88d6a180845",
   "description": "Installs the Mentat skill and MCP server into a project, for harnesses with no plugin system.",
   "type": "module",
   "engines": {
