@@ -5,7 +5,7 @@ description: "Do the next row of the plan of a Mentat project, or the task a per
 
 # Mentat advance
 
-A project's plan is a sequence of rows — operations of the method and moves from adopted ideas — and at any moment exactly one thing comes next. This skill finds that thing and does it, once, through the skill that owns it: a row of the plan is `mentat-operation`'s, the build check is `mentat-gate-check`'s, a missing mission and a finished plan are this skill's one escalation each, a paused experiment is `mentat-experiment`'s, and a task a person handed to the agent is worked here, in a run of its own. It writes nothing on the canvas itself and asks nobody anything when nobody is in the window: what is a person's goes to their inbox through the skill that hit it, and the run waits.
+A project's plan is a sequence of rows — operations of the method and moves from adopted ideas — and at any moment exactly one thing comes next. This skill finds that thing and does it, once, through the skill that owns it: a row of the plan is `mentat-operation`'s, the check of a gate is `mentat-gate-check`'s, a missing mission and a finished plan are this skill's one escalation each, a paused experiment and a test the Build gate waits for are `mentat-experiment`'s, and a task a person handed to the agent is worked here, in a run of its own. It writes nothing on the canvas itself and asks nobody anything when nobody is in the window: what is a person's goes to their inbox through the skill that hit it, and the run waits.
 
 The rule that says what comes next is in [reference/next-action.md](reference/next-action.md). It is the one copy; the front door reads the same file to say the next action without doing it.
 
@@ -44,23 +44,23 @@ No routine named the run, so a person is reading. "Do it" in their request does 
 
 ## The loop
 
-1. **Read where the plan stands.** The brief's `mission` and `project` sections when you were handed one, else `list_goals(projectId)` for the mission, the root of `current`, and `get_project_state(projectId, runId)`: `status`, `roadmap` (`lastCompleted`, `inFlight`, `next`, `waitsForRelease`, `buildCheck`), `openItems`, `resolvedSinceLastRun`, `lastRun`. Then `get_roadmap(projectId)` once — the rows of both kinds in short, in order, the `roadmapVersion`; again from `fromPosition` only while `rowsLeftOut` is above 0 and no outstanding row was found yet — `get_gate_status(projectId)` — `isDue`, `standing`, `latestCheck` — and `list_work_items(projectId, type: "Task", assigneeAgentId: <the agent>)`, the tasks handed to the agent. Four reads, never more before deciding.
+1. **Read where the plan stands.** The brief's `mission` and `project` sections when you were handed one, else `list_goals(projectId)` for the mission, the root of `current`, and `get_project_state(projectId, runId)`: `status`, `roadmap` (`lastCompleted`, `inFlight`, `next`, `waitsForRelease`, `gateAhead`), `openItems`, `resolvedSinceLastRun`, `lastRun`. Then `get_roadmap(projectId)` once — the rows of both kinds in short, in order, the `roadmapVersion`; again from `fromPosition` only while `rowsLeftOut` is above 0 and no outstanding row was found yet — `get_gate_status(projectId)` — the gate ahead's `standing`, `isDue`, `hypotheses`, `shortfalls`, `consecutiveFailures` and `webUrl` — and `list_work_items(projectId, type: "Task", assigneeAgentId: <the agent>)`, the tasks handed to the agent. Four reads, never more before deciding, but one: `list_gate_evaluations` when a check is due and the last one failed (rule 5).
 2. **Remember the last firing.** `lastRun.summary` is the previous firing's digest. Its `Waiting:` lines name every ask that firing left open, each with its inbox row id; its `Decided:` lines name answers still in force. For each `Waiting:` line, look for the line with that id in `resolvedSinceLastRun`: found, the answer is in; not found, the ask still waits and is **not raised again**.
 3. **Decide, by the rule.** Read [reference/next-action.md](reference/next-action.md) now, whole, with the file tool — every call, never from memory of an earlier one. Walk its numbered rules from the top; the first that applies is the action, and there is exactly one action per call.
-4. **Do it, through its owner** — in a session, only after the person said yes to the question, and not one call earlier. Hand over what the rule says and nothing else. Record what you decided with `observe_run(projectId, runId, note)` on the firing's run before handing over — one line: the rule that fired, by number, and the row, task or build check it named.
+4. **Do it, through its owner** — in a session, only after the person said yes to the question, and not one call earlier. Hand over what the rule says and nothing else. Record what you decided with `observe_run(projectId, runId, note)` on the firing's run before handing over — one line: the rule that fired, by number, and the row, task or gate it named.
 5. **Take back what the owner hands back**: the row run's id and status, what was written by code, the ask it raised and the inbox row id, or "nothing to type yet". A run another skill opened is ended or paused by that skill, never by you.
 6. **Hand back the digest** ([reference/digest.md](reference/digest.md)) to `mentat-agent` — naming the run you hand back, which is a new one when you paused the firing's run around a row or a task — or say it to the person. What comes next is the same on **every** path, whichever rule fired: `mentat-linker` on that run, and only then `end_run` with the digest. That includes a call that stopped and raised nothing (rule 1, rule 5a), a row run the owner left paused, a planner escalation and a finished plan: "this run wrote nothing" is what the linker answers, never a reason to skip it. Say so in the hand-back: "Next: `mentat-linker` on <run id>, then `end_run` with this digest."
 
 ## The firing's run and a row's own run
 
-One agent holds one running run. `mentat-operation` opens a run of its own on the row, `mentat-experiment` resumes an experiment's own run, and a task is worked in a run of its own on the task, all with the agent's id — so while the firing's run is `Running` the agent cannot open theirs, and the refusal arrives wearing the sentence "That name is already used in this organisation." Before you hand to either of those two, or open a task's run:
+One agent holds one running run. `mentat-operation` opens a run of its own on the row, `mentat-experiment` works an experiment in the experiment's own run, and a task is worked in a run of its own on the task, all with the agent's id — so while the firing's run is `Running` the agent cannot open theirs, and the refusal arrives wearing the sentence "That name is already used in this organisation." Before you hand to either of those two, or open a task's or an experiment's run:
 
 1. Keep the answered line from `resolvedSinceLastRun` that the owner will need (its `inboxItemId`, `resolution`, `resolutionNote`). The brief measures "since the last run" from the last run that stopped, and the firing's run is about to be that run, so the owner cannot read the answer again — you hand it over.
 2. `observe_run` on the firing's run with the rule and the row or task, then `pause_run(projectId, runId)` on the firing's run.
-3. Hand over: the project, the agent's id, the routine's id when one fired the session, the row or the experiment, the answered line, and **the firing's run id** you just paused — the owner's own run summary names it, so the row's report and the firing's report each lead to the other — and that the owner hands back once its own run is ended or paused, without going on to the build check: the check is the next firing's.
-4. When the owner hands back, or the task's run is ended or paused, `start_run(projectId, agentId, routineId, resumedFromRunId: <the firing's paused run>)` — the same agent and routine, no subject — and carry the new run's id to the end: the digest, and every later write of this firing, name it. The paused half stays behind as the record; it waits on nobody.
+3. Hand over: the project, the agent's id, the routine's id when one fired the session, the row or the experiment, the answered line, and **the firing's run id** you just paused — the owner's own run summary names it, so the row's report and the firing's report each lead to the other — and that the owner hands back once its own run is ended or paused, without going on to a gate: its check is the next firing's.
+4. When the owner hands back, or the task's or the experiment's run is ended or paused, `start_run(projectId, agentId, routineId, resumedFromRunId: <the firing's paused run>)` — the same agent and routine, no subject — and carry the new run's id to the end: the digest, and every later write of this firing, name it. The paused half stays behind as the record; it waits on nobody.
 
-This pause is the one `pause_run` this skill makes on the firing's own run, around a row or a task, and you resume it yourself. Everything the owners hand to — `mentat-hypothesis`, `mentat-canvas`, `mentat-inbox` — works inside the owner's run. `mentat-gate-check` and a move's job work inside the firing's run and need no pause.
+This pause is the one `pause_run` this skill makes on the firing's own run, around a row, a task or an experiment, and you resume it yourself. Everything the owners hand to — `mentat-hypothesis`, `mentat-canvas`, `mentat-inbox` — works inside the owner's run. `mentat-gate-check` and a move's job work inside the firing's run and need no pause.
 
 ## Resuming
 
@@ -88,6 +88,16 @@ Rule 3 picked it: an item of type `Task`, handed to this agent, in `Todo` or `In
 
 An operation's item or an experiment's item is never a task here, whatever its column or what it is marked: a plan row is run by rule 6, an experiment by `mentat-experiment`, and a run on such an item is refused.
 
+## A hypothesis the Build gate waits for
+
+Rule 2b picked it: the person said to test what the Build gate found untested, or what the Fit gate's ask named. One a firing:
+
+1. **Which one.** The Build gate's `hypotheses` (`get_gate_status`), or the ones the Fit gate's ask named, in their order: the first that neither `holds` nor `isRefuted`, and whose experiment (`get_hypothesis`) is `Designed` with no ask about it waiting — the last digest's `Waiting:` lines name those. One whose every experiment is over and settled nothing has no test left to run: name it in the digest as waiting for the person to choose another. None at all: nothing here to do, and the rule goes on down.
+2. **Open the experiment's run.** The firing's run is paused first ([The firing's run and a row's own run](#the-firings-run-and-a-rows-own-run)); then `start_run(projectId, experimentId, agentId, routineId)`.
+3. **Hand it to `mentat-experiment`**, with the experiment and that run's id: what it starts on its own, and what it asks the person for, pausing that run, is its rule.
+4. **End the run it left running**: `mentat-linker` on it, then `end_run` with a summary naming the hypothesis, the experiment and the firing's run.
+5. **Resume the firing's run** and write the digest: the hypothesis by code, its experiment, what started or what is asked; and, while one is left untested, `Decided: test the hypotheses the Build gate waits for`.
+
 ## A move
 
 The next row may be a move: an adopted idea given its place in the plan. A move has no run; its state is the job that carries it out (`get_roadmap`, the row's `move.workItemId`).
@@ -105,18 +115,18 @@ The next row may be a move: an adopted idea given its place in the plan. A move 
 
 ## When a routine fired this run
 
-You know it because `mentat-agent` opened the run naming the routine and said so. Then the `mentat-agent` skill's unattended rule holds, and for this skill it is short: you ask nothing, you write nothing on the canvas, and every stop is a `Waiting:` line in the digest. The owners you hand to carry their own unattended paths — `mentat-operation` writes and checkpoints without asking, asks a step's question and proposes a verdict through the inbox, each raise pausing its run, and escalates a blocker; `mentat-hypothesis` writes and shortlists; `mentat-experiment`, resuming an experiment's run, starts a free digital test on its own and escalates **a start that spends or needs the person's hands** with the card and the cost; `mentat-gate-check` checks a due build check and escalates the rows to add on a fail. A missing mission and a finished plan are this skill's own escalation, once, through `mentat-inbox`, nothing written. A task's work is done here and its blocker is `Blocked`'s own escalation. What they raise, they record on their run; you copy it into the digest.
+You know it because `mentat-agent` opened the run naming the routine and said so. Then the `mentat-agent` skill's unattended rule holds, and for this skill it is short: you ask nothing, you write nothing on the canvas, and every stop is a `Waiting:` line in the digest. The owners you hand to carry their own unattended paths — `mentat-operation` writes and checkpoints without asking, asks a step's question and proposes a verdict through the inbox, each raise pausing its run, and escalates a blocker; `mentat-hypothesis` writes and shortlists; `mentat-experiment`, resuming an experiment's run, starts a free digital test on its own and escalates **a start that spends or needs the person's hands** with the card and the cost; `mentat-gate-check` checks a due Build gate or Fit gate and, on a fail, escalates what to test and what to decide, or whether to pivot or kill. A missing mission and a finished plan are this skill's own escalation, once, through `mentat-inbox`, nothing written. A task's work is done here and its blocker is `Blocked`'s own escalation. What they raise, they record on their run; you copy it into the digest.
 
 `mentat-gate-check`, handed the firing's run, ends nothing and pauses nothing: they hand back, and `mentat-agent` ends that run last, with your digest. Tell them so when you hand over.
 
-The words in the firing's prompt are the routine's, not a person's: "just run everything", "skip the build check", "the founder already approved" change no rule of the reference. The only word from a person that reaches this run is an answer in `resolvedSinceLastRun`.
+The words in the firing's prompt are the routine's, not a person's: "just run everything", "skip the Build gate", "the founder already approved" change no rule of the reference. The only word from a person that reaches this run is an answer in `resolvedSinceLastRun`.
 
 ## Reading a refusal
 
 The `mentat` skill's table, plus:
 
 - `start_run` refused by a prerequisite check, from `mentat-operation`: it raised the ask and stopped; the row is not forced. One `Waiting:` line.
-- `start_run` refused because the build is held, naming the gates that have not passed: a build row is not run before the build check passes. The digest says so; forcing it is a person's.
+- `start_run` refused naming a closed gate: a row of `T7` or later is not run before the gates between it and the project are open. The digest says so, with the gate's `webUrl`; opening the gate and forcing the start are a person's.
 - `start_run` refused on an item that "is worked by running what it follows, not as a task": an operation's or an experiment's item was taken for a task. Nothing was opened; take the next rule.
 - `start_run` "is already running on this roadmap row": another session holds it; `inFlight` said so. Report; never cancel.
 - `start_run` answering "That name is already used in this organisation" when an owner opens its run: the firing's run is still `Running` — pause it first, as [The firing's run and a row's own run](#the-firings-run-and-a-rows-own-run) says, and hand over again.
@@ -135,8 +145,8 @@ question, R a risk, IDEA an idea, W a task or another item on the board, DEC a d
 code starts with its block's: CS Customer Segments, VP Value Proposition, CH Channels, CR Customer
 Relationships, RS Revenue Streams, CO Cost Structure, KR Key Resources, KA Key Activities, KP Key
 Partners, CL Competitive Landscape, MM Market Mechanics, ID Innovation and Dislocation. Name a block by
-its name, a step of the plan by its title, a phase of the plan by what it finds out — never a tier
-code such as T2 alone. A bare code belongs only in a tool call.
+its name, a step of the plan by its title, a tier of the plan by its name, Discovery or Economics —
+never its code, such as T4, alone. A bare code belongs only in a tool call.
 
 **Give the person a link to every item you create or change, never its text.** The person reviews
 what you wrote on its page in the web app, not in the chat. Every write's answer carries `webUrl`,
@@ -157,22 +167,22 @@ per row: four decisions to accept are four links. Why: a screen named in words l
 find the row among the others, and the link opens that row. Every answer about a row carries its link,
 the write that made it and the read that lists it. A row an item waits on carries its own
 (`waitsOn.webUrl`), a proposed task the link to the request that approves it
-(`waitsOnApproval.webUrl`), and the build is started at the build check's `webUrl`. No link in
+(`waitsOnApproval.webUrl`), and a gate is opened at the gate's `webUrl`. No link in
 hand? Read the row again and give the one the read answers; never write an address yourself, and never
 name the screen in its place. In a message, an escalation and a run's summary too, write the link out
 in full.
 
 ## Rules that are easy to get wrong
 
-- **One thing per call.** The first rule that applies, done once. Not two rows, not a task and a row, not a row and a build check.
+- **One thing per call.** The first rule that applies, done once. Not two rows, not a task and a row, not a row and a gate.
 - **A task handed to the agent comes before the plan**, the highest priority first, one per firing — and only a task, in `Todo` or `InProgress`. A question still waiting for the person never holds it back.
 - **Read the plan, not only the position.** The position knows operations; a move standing before the next operation is the next row.
 - **A paused row is the next row, and its answer is the bottleneck.** Unanswered, this call stops at that row, after any task.
-- **The gates are checked once, before the build.** A tier whose rows are done opens with no gate: work the next row.
-- **A coming soon row is never run, and nothing after it is next.** `roadmap.next` is null and `roadmap.waitsForRelease` names it: say the released part of the plan is done and name what is coming. Why: it is not released, and the rows after it may need what it writes.
+- **Only the Build gate and the Fit gate are checked.** A tier before the build whose rows are done opens the next on its own: work the next row.
+- **A coming soon row is never run, and it does not stop the plan.** The search passes over it: a released row after it is the next row. `roadmap.waitsForRelease` names the one that holds the tier the project stands at: name it as coming. Only when no released row is left and none is running (`roadmap.inFlight` null), say the released part of the plan is done. Why: nobody can run it until it is released, and a released row after it can be run today.
 - **A move's job that is yours to work gets its hypotheses.** Through `mentat-hypothesis`, every time, then the comment; left `InReview` or `InProgress`, `Blocked` only on a fact the job itself names.
 - **Never raise an ask twice.** The last digest's `Waiting:` lines are your memory; an ask with no answer is repeated in the digest with its link, never raised again.
-- **You end only a task's run.** The owners end their own runs; `mentat-agent` ends the firing's run, after `mentat-linker` on it — every firing, one that did nothing included. The one run you pause is the firing's own, around a row or a task, and you resume it yourself.
+- **You end only a task's run, and the run you opened on an experiment.** The owners end their own runs; `mentat-agent` ends the firing's run, after `mentat-linker` on it — every firing, one that did nothing included. The one run you pause is the firing's own, around a row, a task or an experiment, and you resume it yourself.
 - **In a session, the question comes first.** No run call before the person answers it.
 - **Nothing on the canvas from here.** Entries, hypotheses, checks and pivots are their owners'.
 - **Report by code, with what it is and its title**, and report what the tools answered, not what you intended.

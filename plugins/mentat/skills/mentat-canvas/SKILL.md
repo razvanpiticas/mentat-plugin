@@ -1,6 +1,6 @@
 ---
 name: "mentat-canvas"
-description: "Reads and writes a Mentat project's business model canvas through the Mentat MCP tools — entries on blocks and inside other entries; the customer segments with their parts, end user and context profiles, gaps, high-value jobs and personas; our product and its features; value propositions with their value maps, fit, concept, use case, drawing, quantified value, promise and landing page copy; our business as it is today; the Competitive Landscape's competitors, records, coverage rows and Strategy Canvases; the project's idea, hypotheses, experiments, evidence, questions, risks, ideas, contradictions and project insights — and the mechanics of a project's plan and runs: its rows and tier dates, the run tools and the work items they move, the build check and pivots. The low-level skill every other Mentat skill reads and writes the canvas through: it knows the write loop, the versions, the run id and the refusals, and nothing of the method. Use it for any read or write by code on a canvas or a plan."
+description: "Reads and writes a Mentat project's business model canvas through the Mentat MCP tools — entries on blocks and inside other entries; the customer segments with their parts, end user and context profiles, gaps, high-value jobs and personas; our product and its features; value propositions with their value maps, fit, concept, use case, drawing, quantified value, promise and landing page copy; our business as it is today; the Competitive Landscape's competitors, records, coverage rows and Strategy Canvases; the project's idea, hypotheses, experiments, evidence, questions, risks, ideas, contradictions and project insights — and the mechanics of a project's plan and runs: its rows and tier dates, the run tools and the work items they move, the gates and pivots. The low-level skill every other Mentat skill reads and writes the canvas through: it knows the write loop, the versions, the run id and the refusals, and nothing of the method. Use it for any read or write by code on a canvas or a plan."
 argument-hint: "<project name or id> <what to read or write>"
 allowed-tools: "mcp__plugin_mentat_mentat__server_info, mcp__plugin_mentat_mentat__list_portfolios, mcp__plugin_mentat_mentat__list_projects, mcp__plugin_mentat_mentat__get_project, mcp__plugin_mentat_mentat__get_canvas, mcp__plugin_mentat_mentat__get_block, mcp__plugin_mentat_mentat__get_neighbours, mcp__plugin_mentat_mentat__get_hypothesis, mcp__plugin_mentat_mentat__get_experiment, mcp__plugin_mentat_mentat__list_experiment_definitions, mcp__plugin_mentat_mentat__get_experiment_definition, mcp__plugin_mentat_mentat__create_project, mcp__plugin_mentat_mentat__record_project_insight, mcp__plugin_mentat_mentat__add_entry, mcp__plugin_mentat_mentat__update_entry, mcp__plugin_mentat_mentat__retire_entry, mcp__plugin_mentat_mentat__delete_entry, mcp__plugin_mentat_mentat__choose_beachhead, mcp__plugin_mentat_mentat__create_hypothesis, mcp__plugin_mentat_mentat__update_hypothesis, mcp__plugin_mentat_mentat__recommend_experiment_definition, mcp__plugin_mentat_mentat__withdraw_experiment_definition, mcp__plugin_mentat_mentat__park_hypothesis, mcp__plugin_mentat_mentat__unpark_hypothesis, mcp__plugin_mentat_mentat__retire_hypothesis, mcp__plugin_mentat_mentat__decide_hypothesis, mcp__plugin_mentat_mentat__delete_hypothesis, mcp__plugin_mentat_mentat__design_experiment, mcp__plugin_mentat_mentat__rewrite_test_card, mcp__plugin_mentat_mentat__add_metric, mcp__plugin_mentat_mentat__add_criterion, mcp__plugin_mentat_mentat__start_experiment, mcp__plugin_mentat_mentat__record_observation, mcp__plugin_mentat_mentat__judge_criterion, mcp__plugin_mentat_mentat__complete_experiment, mcp__plugin_mentat_mentat__abort_experiment, mcp__plugin_mentat_mentat__record_spend, mcp__plugin_mentat_mentat__delete_experiment, mcp__plugin_mentat_mentat__record_evidence, mcp__plugin_mentat_mentat__update_evidence, mcp__plugin_mentat_mentat__add_data_point, mcp__plugin_mentat_mentat__delete_evidence, mcp__plugin_mentat_mentat__add_question, mcp__plugin_mentat_mentat__update_question, mcp__plugin_mentat_mentat__resolve_question, mcp__plugin_mentat_mentat__add_what_was_learned, mcp__plugin_mentat_mentat__add_risk, mcp__plugin_mentat_mentat__update_risk, mcp__plugin_mentat_mentat__resolve_risk, mcp__plugin_mentat_mentat__add_idea, mcp__plugin_mentat_mentat__update_idea, mcp__plugin_mentat_mentat__resolve_idea, mcp__plugin_mentat_mentat__record_contradiction, mcp__plugin_mentat_mentat__rule_contradiction, mcp__plugin_mentat_mentat__get_roadmap, mcp__plugin_mentat_mentat__get_operation_package, mcp__plugin_mentat_mentat__get_procedure, mcp__plugin_mentat_mentat__get_gate_status, mcp__plugin_mentat_mentat__list_gate_evaluations, mcp__plugin_mentat_mentat__get_run, mcp__plugin_mentat_mentat__list_runs, mcp__plugin_mentat_mentat__list_operation_definitions, mcp__plugin_mentat_mentat__get_operation_definition, mcp__plugin_mentat_mentat__list_pivot_definitions, mcp__plugin_mentat_mentat__set_roadmap_thesis, mcp__plugin_mentat_mentat__place_roadmap_item, mcp__plugin_mentat_mentat__skip_roadmap_item, mcp__plugin_mentat_mentat__include_roadmap_item, mcp__plugin_mentat_mentat__annotate_roadmap_item, mcp__plugin_mentat_mentat__append_roadmap_operation, mcp__plugin_mentat_mentat__add_roadmap_move, mcp__plugin_mentat_mentat__remove_roadmap_move, mcp__plugin_mentat_mentat__set_roadmap_tier_date, mcp__plugin_mentat_mentat__apply_pivot, mcp__plugin_mentat_mentat__start_run, mcp__plugin_mentat_mentat__checkpoint_run, mcp__plugin_mentat_mentat__observe_run, mcp__plugin_mentat_mentat__pause_run, mcp__plugin_mentat_mentat__end_run, mcp__plugin_mentat_mentat__cancel_run, mcp__plugin_mentat_mentat__evaluate_gate, mcp__plugin_mentat_mentat__get_customer_segment, mcp__plugin_mentat_mentat__get_value_proposition, mcp__plugin_mentat_mentat__get_product, mcp__plugin_mentat_mentat__get_entry, mcp__plugin_mentat_mentat__get_ideation, mcp__plugin_mentat_mentat__set_customer_segment_state, mcp__plugin_mentat_mentat__split_customer_segment, mcp__plugin_mentat_mentat__rate_customer_segment, mcp__plugin_mentat_mentat__test_market_conditions, mcp__plugin_mentat_mentat__write_comparison, mcp__plugin_mentat_mentat__write_gathering_places, mcp__plugin_mentat_mentat__write_customers_today, mcp__plugin_mentat_mentat__write_total_addressable_market, mcp__plugin_mentat_mentat__write_turned_away_segments, mcp__plugin_mentat_mentat__write_adjacent_markets, mcp__plugin_mentat_mentat__describe_end_user, mcp__plugin_mentat_mentat__write_purchasing_criteria, mcp__plugin_mentat_mentat__write_gaps, mcp__plugin_mentat_mentat__score_high_value_job, mcp__plugin_mentat_mentat__write_persona, mcp__plugin_mentat_mentat__request_picture_upload, mcp__plugin_mentat_mentat__upload_svg_picture, mcp__plugin_mentat_mentat__remove_picture, mcp__plugin_mentat_mentat__erase_persona, mcp__plugin_mentat_mentat__move_end_user_profile, mcp__plugin_mentat_mentat__rerank_entries, mcp__plugin_mentat_mentat__aim_value_proposition, mcp__plugin_mentat_mentat__connect_value_map_entry, mcp__plugin_mentat_mentat__disconnect_value_map_entry, mcp__plugin_mentat_mentat__add_what_they_use_today, mcp__plugin_mentat_mentat__reach_fit, mcp__plugin_mentat_mentat__add_our_business_as_it_is_today, mcp__plugin_mentat_mentat__write_concept, mcp__plugin_mentat_mentat__write_use_case, mcp__plugin_mentat_mentat__draw_product, mcp__plugin_mentat_mentat__quantify_value_proposition, mcp__plugin_mentat_mentat__write_promise, mcp__plugin_mentat_mentat__write_landing_page_copy, mcp__plugin_mentat_mentat__get_landing_page_document, mcp__plugin_mentat_mentat__write_top_item_coverages, mcp__plugin_mentat_mentat__get_competitor_record, mcp__plugin_mentat_mentat__promote_to_competitive_position, mcp__plugin_mentat_mentat__record_competitor_observation, mcp__plugin_mentat_mentat__read_the_field, mcp__plugin_mentat_mentat__draw_strategy_canvas, mcp__plugin_mentat_mentat__correct_strategy_canvas_score, mcp__plugin_mentat_mentat__read_strategy_canvas_lead, mcp__plugin_mentat_mentat__make_core, mcp__plugin_mentat_mentat__lock_core, mcp__plugin_mentat_mentat__propose_ideation_revision, mcp__plugin_mentat_mentat__write_starting_point, mcp__plugin_mentat_mentat__add_ideation_candidate, mcp__plugin_mentat_mentat__update_ideation_candidate, mcp__plugin_mentat_mentat__drop_ideation_candidate, mcp__plugin_mentat_mentat__add_ideation_signal, mcp__plugin_mentat_mentat__update_ideation_signal, mcp__plugin_mentat_mentat__raise_escalation"
 ---
@@ -304,8 +304,7 @@ proposed; a person accepts it at the revision's `decisionWebUrl`, the link you g
 `Confirmed` means evidence is in hand. `Reported` means someone said so. `Inferred` means you
 reasoned it from other entries. `Hypothesis` means it is a guess to be tested. `Unknown` means the
 slot is acknowledged and empty. An entry written from your own reasoning is `Inferred`, not
-`Confirmed`; a gate later reads these statuses, so an inflated one misleads the person who
-relies on the canvas.
+`Confirmed`; an inflated one misleads the person who relies on the canvas.
 
 ## Hypotheses, experiments, evidence
 
@@ -334,8 +333,8 @@ something that could go wrong, `add_risk` with likelihood and severity; a risk a
 proposition of ours also takes its title and `valuePropositionId`, and is read inside it, never as a
 card of the block. When you have a thought
 that is not yet an entry, `add_idea` with effort and impact.
-When two entries cannot both be true, `record_contradiction`; a Critical one that nobody has ruled
-on blocks the canvas gates, which is the point. Verbs and states are in
+When two entries cannot both be true, `record_contradiction`; it stays open until a person rules
+on it. Verbs and states are in
 [reference/ledgers.md](reference/ledgers.md).
 
 ## The roadmap and operation runs
@@ -344,7 +343,7 @@ A project's **roadmap** is the plan it runs: the operations of the method, in or
 by tier, plus the moves it has decided to make. Start with `get_roadmap` — it answers the thesis, the
 rows in short (each with its id, tier, status, what it still waits on and the blocks it writes to) as
 many as fit from the first or from `fromPosition`, `rowsLeftOut` counting the rest, each tier with its
-date (`tiers`), the build check line (`buildCheck`), and the `roadmapVersion` every change to the plan carries; with `itemId` it answers one row
+date (`tiers`), the gate a person opens next (`gateAhead`), and the `roadmapVersion` every change to the plan carries; with `itemId` it answers one row
 whole, with its skip reason, notes, latest run and prerequisites by kind. **That version is not the canvas version.** Changing the plan and
 writing on the canvas are two different aggregates with two different numbers; send each where it
 belongs.
@@ -365,8 +364,8 @@ Each answers the plan in short from its first row with the version it produced; 
    it is never run ([A row that is coming soon](reference/roadmap-and-runs.md#a-row-that-is-coming-soon)). It answers the package in short, as this project has it: the description
    (in parts when `definition.descriptionParts` is above 1, each read with `descriptionPart`), the
    procedures in order with their ids and what each asks the founder but not their instructions, the
-   places on the canvas or the idea the operation writes to, the operations it goes back to, on an
-   `Experiment` operation its hand-over and the steps it shares, what it waits on, and any run left
+   places on the canvas or the idea the operation writes to, the operations it goes back to, on a
+   `Hypotheses` operation its hand-over and the steps it shares, what it waits on, and any run left
    paused, in short.
 2. `start_run` with `operationId` set to the row. It answers the run and the same package in short. A
    refusal naming operations that have not run is the prerequisite check: report which ones and ask
@@ -384,9 +383,9 @@ Each answers the plan in short from its first row with the version it produced; 
    one; an uncheckpointed procedure is one somebody repeats. `observe_run` records what belongs to no
    procedure.
 5. `end_run` with `outcome: "Completed"` and a summary written for whoever reads this project later,
-   and a verdict **only when the package says the validation level is `Checkpoint`** — an `Experiment`
-   operation is judged by its experiment and a `None` operation by nothing, and a verdict on either is
-   refused. `Invalidated` sends the project back to the operations the package lists, the first of
+   and a verdict **only when the package says the validation level is `Checkpoint`** — a `Hypotheses`
+   operation is judged later, by the experiments that test its hypotheses, and a `None` operation by
+   nothing, and a verdict on either is refused. `Invalidated` sends the project back to the operations the package lists, the first of
    them when none is named: the server puts them right after the row; say so when you report it. A run that could not be carried out at all is `end_run` with `outcome: "Failed"` and
    the reason, not an invalidated verdict. `end_run` answers the run and, in `written`, every row the
    session wrote — the runs it resumed included — each with its kind, code, title, change (`Created`,
@@ -402,15 +401,15 @@ A run is opened on other subjects too — an experiment, a job off the board, or
 by sending `experimentId`, `workItemId` or none of the three instead of `operationId`. Only an attempt
 at a row of the plan checkpoints; every other shape of run records its progress with `observe_run`.
 
-**The build check and pivots have a skill of their own.** `get_gate_status` answers the build check
-as it would read now — the six gates checked together before the build, each with its question, every
-block it checks with the confidence it holds against the bar it must clear, whether it would pass, its
-weakest block and the operation to run — and records nothing. `evaluate_gate` records the build check
-for life, once every row below the build is done, and moves the project as the outcome and the policy
-at the build's boundary say; `apply_pivot` sends it back a tier and appends the rows the pivot
-revisits. The `mentat-gate-check` skill is what calls them: in a session on the person's word, from a
-routine on the rule that skill carries. From here, present the numbers and hand over; never check the
-gates or pivot on your own judgement.
+**The gates and pivots have a skill of their own.** `get_gate_status` answers the project's eight
+gates as they would read now — each with its question, where it stands, whether it would pass, what it
+is short of and, on the Build gate, every hypothesis chosen to test, holding, refuted or untested — and
+records nothing. `evaluate_gate` checks the Build gate or the Fit gate, once it is due, records the
+check for life, and moves the project as the outcome and the policy at that gate's
+boundary say; no tool opens a gate: a person does, at its `webUrl`. `apply_pivot` sends it back a tier and appends the rows the pivot revisits. The
+`mentat-gate-check` skill is what calls them: in a session on the person's word, from a routine on the
+rule that skill carries. From here, present what they answer and hand over; never check a gate or pivot
+on your own judgement.
 
 The exact tier names, row statuses, the verdict rule per validation level, the checkpoint payload
 convention and two worked runs are in [reference/roadmap-and-runs.md](reference/roadmap-and-runs.md).
@@ -503,8 +502,8 @@ question, R a risk, IDEA an idea, W a task or another item on the board, DEC a d
 code starts with its block's: CS Customer Segments, VP Value Proposition, CH Channels, CR Customer
 Relationships, RS Revenue Streams, CO Cost Structure, KR Key Resources, KA Key Activities, KP Key
 Partners, CL Competitive Landscape, MM Market Mechanics, ID Innovation and Dislocation. Name a block by
-its name, a step of the plan by its title, a phase of the plan by what it finds out — never a tier
-code such as T2 alone. A bare code belongs only in a tool call.
+its name, a step of the plan by its title, a tier of the plan by its name, Discovery or Economics —
+never its code, such as T4, alone. A bare code belongs only in a tool call.
 
 **Give the person a link to every item you create or change, never its text.** The person reviews
 what you wrote on its page in the web app, not in the chat. Every write's answer carries `webUrl`,
@@ -525,7 +524,7 @@ per row: four decisions to accept are four links. Why: a screen named in words l
 find the row among the others, and the link opens that row. Every answer about a row carries its link,
 the write that made it and the read that lists it. A row an item waits on carries its own
 (`waitsOn.webUrl`), a proposed task the link to the request that approves it
-(`waitsOnApproval.webUrl`), and the build is started at the build check's `webUrl`. No link in
+(`waitsOnApproval.webUrl`), and a gate is opened at the gate's `webUrl`. No link in
 hand? Read the row again and give the one the read answers; never write an address yourself, and never
 name the screen in its place. In a message, an escalation and a run's summary too, write the link out
 in full.

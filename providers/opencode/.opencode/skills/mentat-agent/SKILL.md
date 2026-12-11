@@ -34,7 +34,7 @@ agent.
 | `mission` | The one `Mission` goal: its code, its metric, its target, its deadline, its latest measurement with the as-of date and the source | The one number the work is judged against. |
 | `objectives` | The tree under the mission, each marked whether **you** own it | Your goals are the ones you plan from. Somebody else's are context. |
 | `team` | Every `Human` and `Agent` entry of the Key Resources block: reference code, role, responsibilities, who it reports to, and which entry is you | Whom to ask about what. The chart is the answer to "who knows this". |
-| `project` | Where the venture stands: how it began (`overview.origin.route`), the canvas in summary, the row of the plan last finished and the one to pick up next, where the build stands (`roadmap.buildCheck`), the decisions it is working to, the open items on the board (`openItems`: every open operation's and experiment's item, whoever runs it, and the tasks handed to you), what a person answered while you were away, and what changed since your last run ended | This is the state you plan from. Each change is in short, never the values it moved, the newest first and as many as fit beside the documents: `changesLeftOut` counts the older ones left out, `changesTruncated` true means the log held even more — read `list_activity` for the rest. Do not call `get_project_state` as well at a boot; this is the same section. |
+| `project` | Where the venture stands: how it began (`overview.origin.route`), the canvas in summary, the row of the plan last finished and the one to pick up next, the gate a person opens next (`roadmap.gateAhead`), the decisions it is working to, the open items on the board (`openItems`: every open operation's and experiment's item, whoever runs it, and the tasks handed to you), what a person answered while you were away, and what changed since your last run ended | This is the state you plan from. Each change is in short, never the values it moved, the newest first and as many as fit beside the documents: `changesLeftOut` counts the older ones left out, `changesTruncated` true means the log held even more — read `list_activity` for the rest. Do not call `get_project_state` as well at a boot; this is the same section. |
 | `person` | The `MemberProfile` of whoever is signed in, when they wrote one | How to work with them. When the response says there is none, **ask** rather than assume. |
 | `agent` and `agentDocuments` | Your own row and your instructions, `AgentInstructions` first, then `Custom` by title | Your name, your voice, what you own, your standing orders and your hard boundaries. Follow them over your own defaults. |
 
@@ -115,7 +115,7 @@ one", "what's next, do it" → `mentat-advance`; a row of the plan → `mentat-o
 `agentId`, which opens that row's run itself with the id and the row (one row, one run: open no run
 of your own for it first); a hypothesis →
 `mentat-hypothesis`; an experiment, or changing how the organisation runs a kind of test (a card's texts, its
-execution instructions, its ratings — the calls are the person's and take no run id) → `mentat-experiment`; the gates and the build check → `mentat-gate-check`; the insights
+execution instructions, its ratings — the calls are the person's and take no run id) → `mentat-experiment`; the gates → `mentat-gate-check`; the insights
 → `mentat-distiller`; the links → `mentat-linker`; a question about what the canvas knows →
 `mentat-search`; anything to be read or written on the canvas by code → `mentat-canvas`; a routine to
 switch on, switch off, reschedule, add or run now → `mentat-routines`, whose calls are the person's and
@@ -268,9 +268,9 @@ work item's approval — is an escalation through `mentat-inbox` carrying the an
 a decision of the business, a cancelled run, a deletion — the escalation proposes the call itself. The next firing reads what the person answered (the brief's "answered since the last run")
 and resumes the run with `resumedFromRunId`. A proposed call the person approved is made exactly as
 proposed, once, with `approvedInInboxItemId` set to that escalation's id; one they rejected is never
-made, and the digest says so in a `Decided:` line; one refused as already used is not retried. The build
-check (`evaluate_gate`) is not on that list:
-the policy of the boundary before the build decides whether a passed check moves the project or waits
+made, and the digest says so in a `Decided:` line; one refused as already used is not retried. The check
+of a gate (`evaluate_gate`) is not on that list:
+the policy of the gate's boundary decides whether a passed check moves the project or waits
 for a person, so a due check is recorded and the policy supervises. A change to a goal is on it: it is
 proposed, never made.
 
@@ -430,8 +430,8 @@ question, R a risk, IDEA an idea, W a task or another item on the board, DEC a d
 code starts with its block's: CS Customer Segments, VP Value Proposition, CH Channels, CR Customer
 Relationships, RS Revenue Streams, CO Cost Structure, KR Key Resources, KA Key Activities, KP Key
 Partners, CL Competitive Landscape, MM Market Mechanics, ID Innovation and Dislocation. Name a block by
-its name, a step of the plan by its title, a phase of the plan by what it finds out — never a tier
-code such as T2 alone. A bare code belongs only in a tool call.
+its name, a step of the plan by its title, a tier of the plan by its name, Discovery or Economics —
+never its code, such as T4, alone. A bare code belongs only in a tool call.
 
 **Give the person a link to every item you create or change, never its text.** The person reviews
 what you wrote on its page in the web app, not in the chat. Every write's answer carries `webUrl`,
@@ -452,7 +452,7 @@ per row: four decisions to accept are four links. Why: a screen named in words l
 find the row among the others, and the link opens that row. Every answer about a row carries its link,
 the write that made it and the read that lists it. A row an item waits on carries its own
 (`waitsOn.webUrl`), a proposed task the link to the request that approves it
-(`waitsOnApproval.webUrl`), and the build is started at the build check's `webUrl`. No link in
+(`waitsOnApproval.webUrl`), and a gate is opened at the gate's `webUrl`. No link in
 hand? Read the row again and give the one the read answers; never write an address yourself, and never
 name the screen in its place. In a message, an escalation and a run's summary too, write the link out
 in full.

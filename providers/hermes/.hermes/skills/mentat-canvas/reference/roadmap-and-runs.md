@@ -11,34 +11,49 @@ exact — send the member name, not the label:
 
 | Name | What it is called | What the project is doing there |
 | --- | --- | --- |
-| `T0` | Ideation | An idea, nothing tested |
-| `T1` | Hypothesis | The hypotheses are written down |
-| `T2` | Discovery | Talking to people: segmentation, beachhead, persona, jobs, pains, gains, market size |
-| `T3` | Design | Shaping the offer: value proposition, competitive position |
-| `T4` | Go to market | Life cycle, decision-making unit, channels, revenue, unit economics; the first real spend |
-| `T5` | Pre-launch | Growth engine, relationships, resources, partnerships, environment, follow-on markets |
-| `T6` | Validation | Minimum viable product, market test, pivot or persevere |
-| `T7` | Build | Canvas validated, specification generated, the product developed |
-| `T8` | Live and scaling | The business runs, and distribution with it |
+| `T1` | Ideation | The project's idea, and the market it sits in |
+| `T2` | Discovery | Talking to people: segmentation, beachhead, end user, jobs, pains, gains, market size, persona |
+| `T3` | Design | Shaping the offer: value proposition, our product, competitive position |
+| `T4` | Economics | The money on paper: who pays and decides, revenue, price, cost, what each customer is worth |
+| `T5` | Go to market | Channels and customer relationships, and what winning a customer costs |
+| `T6` | Validation | The hypotheses and the experiments on every block: the business is tested before it is built |
+| `T7` | Build | The first product: what goes in it, specified and built |
+| `T8` | Live | The stronger tests on the real product, the fits, the product plan |
+| `T9` | Scaling | The next markets, more channels, the way to grow |
 
-No gate stands between two tiers below the build. The project stands at the lowest tier from `T0` to
-`T6` that holds an operation row neither finished nor skipped — `T6` when none does — and it moves there
-on its own as rows finish, and back when a row is sent back to an earlier tier: a tier with no row is
-passed over. The six gates are checked together, once, before the build: the **build check**, between
-`T6` and `T7`, due when every row below the build is finished or skipped. While it has not passed, the
-build is held: a build row (`T7`, `T8`) does not start unless a person forces it
-(`forcePastTheBuildCheck`). `get_roadmap` answers the build check line (`buildCheck`: `standing` —
-`Held`, `AwaitingUnlock`, `Unlocked` — `isDue` and `rowsLeftBeforeTheCheck`) and, per tier, its date and
-how many days it is past it while rows of it are left (`tiers`); the bands are where the rows sit, and
-a plan may hold rows for tiers the project has not reached.
+To the person, a tier is said by its name, never by its code alone.
+
+## Where the project stands, and its gates
+
+The project stands at the lowest tier from `T1` to `T6` that still holds it — `T6` when none does — and
+it moves there on its own as rows finish, and back when a row is sent back to an earlier tier: a tier
+with no row is passed over. A tier holds the project while a released row of it is neither finished nor
+skipped, or while its first rows are coming soon ([A row that is coming soon](#a-row-that-is-coming-soon)).
+The bands are where the rows sit, and a plan may hold rows for tiers the project has not reached.
+
+One gate stands between each tier and the next, eight in all. The first five — Idea, Customer,
+Problem–solution fit, Money on paper, Unit economics on paper — open on their own as the project moves
+up, and stop nothing. A person opens the other three: the **Build gate**, between `T6` and `T7`, which
+passes when every hypothesis chosen to test holds and is due once no tier below the build holds the
+project any more; **Live**, between `T7` and `T8`, on the person's word that the product has shipped;
+and **Fit**, between `T8` and `T9`, which passes when every segment to win has a value proposition at
+product–market fit and at business model fit, and is due once no row of `T8` is left to run. No tool
+opens one: the person does, at the gate's `webUrl` (`get_gate_status`), the Build gate and the Fit gate
+even when they did not pass. A row of `T7`, `T8` or `T9` above the tier the project stands at is held
+until the gates before it are open: it does not start unless a person forces it (`forcePastTheGate`).
+
+`get_roadmap` answers the gate a person opens next (`gateAhead`: its `code`, `name`, `fromTier` and
+`toTier`, its `standing` — `Closed` or `AwaitingUnlock` — `isDue` and `rowsLeftBeforeIt`; null once
+every gate a person opens is open) and, per tier, its date and how many days it is past it while it
+holds a row the project can run (`tiers`). `get_gate_status` answers all eight.
 
 ## Tier dates
 
 A tier needs no date. `set_roadmap_tier_date(projectId, roadmapVersion, tier, dueOn, runId)` gives one
 the day its work is due by (`dueOn`, yyyy-MM-dd), moves it, or takes it off with `dueOn` null; it
 answers the plan in short with the next `roadmapVersion`, as every change to the plan does. A tier
-with unfinished rows past its date reads overdue by that many days; a tier whose rows are all finished
-or skipped is never overdue.
+past its date while it holds a row the project can run reads overdue by that many days; a tier whose
+rows are all finished or skipped is never overdue, and neither is one that waits for a release.
 
 ## Row statuses
 
@@ -51,7 +66,7 @@ or skipped is never overdue.
 | `Paused` | A run was paused and can be resumed |
 | `Validated` | The last run completed with a `Validated` verdict |
 | `Invalidated` | The last run completed with an `Invalidated` verdict; the operations it goes back to stand right after it |
-| `Completed` | The last run completed on an operation whose validation level is `Experiment` or `None`, so the run carries no verdict |
+| `Completed` | The last run completed on an operation whose validation level is `Hypotheses` or `None`, so the run carries no verdict |
 | `Failed` | The last run could not be carried out |
 | `Cancelled` | A person stopped the last run and chose not to resume it |
 | `Skipped` | The project decided the row does not apply; the reason is on the row |
@@ -63,8 +78,16 @@ A skipped row cannot be run. Put it back with `include_roadmap_item` first.
 Every operation row carries `publicationState`, and every operation `list_operation_definitions` answers
 carries it too. `Published` is run like any other. `ComingSoon` is shown and is not released: its package,
 its definition, a run of it, a customisation of it and appending it are each refused, saying it is coming
-soon, and nothing forces past that. A `ComingSoon` operation is never chosen, appended or run; say it is
-coming soon and stop. A draft is never shown to a customer, and one named by its key is not found.
+soon, and nothing forces past that. A `ComingSoon` operation is never chosen, appended or run; asked
+for it, say it is coming soon and stop. A draft is never shown to a customer, and one named by its key is
+not found.
+
+A coming soon row holds nothing that is released. The plan's next row is the first released row not done
+yet, whatever stands before it: coming soon rows are passed over. Such a row holds the project in its
+tier only while no released row comes before it there, so one at the end of a tier holds nothing, and a
+tier whose first rows are coming soon holds the project until they are released. `get_roadmap` then names
+the row it waits for (`waitsForReleaseRowId`), and the next row, when there is one, is a released row
+further down the plan.
 
 ## Validation level decides whether a verdict is allowed
 
@@ -75,11 +98,11 @@ refused as firmly as omitting one where it does:
 | Validation level | What `end_run` takes on a completed run |
 | --- | --- |
 | `Checkpoint` | **A verdict is required**: `Validated` or `Invalidated`, judged against what the definition's "validated when" says |
-| `Experiment` | **Send no verdict.** The hypothesis is tested by a real experiment, and the verdict lives on that experiment (`complete_experiment`), not on the run |
+| `Hypotheses` | **Send no verdict.** The run hands what it wrote over to be written as hypotheses and designs no experiment; the verdict lives on the experiment that tests them later (`complete_experiment`), not on the run |
 | `None` | **Send no verdict.** The operation produces work rather than a conclusion |
 
-Most operations the method ships are `Checkpoint`, a few are `Experiment` and some are `None` — so
-most rows take a verdict and a good few do not. Read the level from the package rather than assuming: a verdict on an `Experiment` or a `None` operation comes back
+Most operations the method ships are `Checkpoint`, a few are `Hypotheses` and some are `None` — so
+most rows take a verdict and a good few do not. Read the level from the package rather than assuming: a verdict on a `Hypotheses` or a `None` operation comes back
 "A `<level>` operation carries no verdict on its run. Pass null.", the run stays `Running`, and a
 missing verdict on a `Checkpoint` operation comes back "A checkpoint operation ends with a verdict".
 
@@ -140,9 +163,9 @@ proposal and on a message — pauses the run, the person's answer becomes the st
 answer on the run, `get_run` shows it under the step, and the run that resumes carries it, so the step
 is checkpointed without `founderAnswer`.
 
-## The hand-over of an `Experiment` operation
+## The hand-over of a `Hypotheses` operation
 
-The checkpoint of an `Experiment` operation's last own step answers the hand-over: "Hypothesise now",
+The checkpoint of a `Hypotheses` operation's last own step answers the hand-over: "Hypothesise now",
 the "validated when" sentence, the operation's instruction, and its test orders — each `Open` with the
 entries to write hypotheses about, or waiting for an earlier order to hold. A line hands over the first
 entries of a kind by rank (`EntryKind`), the entries of a kind the run chose (`ChosenEntries`), or the
@@ -154,9 +177,9 @@ sentence. An entry no line hands over (a job, a pain, another value proposition)
 entry of the orders before it has a validated hypothesis; `get_run` on the run answers the hand-over as
 the canvas stands. An operation that names no hand-over lines answers "Hypothesise now" and the
 "validated when" sentence with no test order: its hypotheses are the ones that sentence depends on,
-about the entries the run wrote. The one step every `Experiment` operation shares, Hypothesise, is
+about the entries the run wrote. The one step every `Hypotheses` operation shares, Hypothesise, is
 not among the operation's own steps: the package lists it in `sharedSteps` with the `procedureId` its
-checkpoint names, and a run of any other level refuses it. An `Experiment` operation writes its
+checkpoint names, and a run of any other level refuses it. A `Hypotheses` operation writes its
 hypotheses and designs no experiment: the mapping operation, `hypotheses-mapping-and-experiments-design`,
 maps every hypothesis on one map and designs the experiments from it.
 
@@ -168,9 +191,10 @@ An operation may wait on others, `Mandatory` or `Recommended`. `get_roadmap` and
 
 That refusal is not an error to work around. Report which operations it names and ask whether to run
 them first or to start anyway; `forcePastPrerequisites: true` is recorded on the run for whoever reads
-it later, which is why it is never yours to set. A build row is refused the same way while the build is
-held, naming the gates that have not passed the build check; `forcePastTheBuildCheck: true` starts it
-anyway, recorded on the run as started while the build was held, and is a person's too.
+it later, which is why it is never yours to set. A row of `T7`, `T8` or `T9` is refused the same way
+while a gate before it is closed, naming the first closed one and where it stands;
+`forcePastTheGate: true` starts it anyway, recorded on the run as started while its gate was closed, and
+is a person's too.
 
 ## The work item a run moves
 
@@ -218,7 +242,7 @@ rather than omitting them when a checkpoint produced none.
 The plan's row `customer-profile` is `NotStarted` at `T2`, and the project stands at `T2`.
 
 1. `get_operation_package(projectId, operationId)` → the definition with **validation level
-   `Experiment`**, five own steps (`map-jobs`, `map-pains`, `map-gains`, `check-one-kind-of-people`,
+   `Hypotheses`**, five own steps (`map-jobs`, `map-pains`, `map-gains`, `check-one-kind-of-people`,
    `rank-jobs-pains-and-gains`), target slots on `CS` (`CS.JOBS`, `CS.PAINS`, `CS.GAINS`, `CS.PROFILE`, `CS`),
    its revisits `beachhead-selection`, `end-user-profile`, `beachhead-tam`, its hand-over and the one
    shared step, Hypothesise, one mandatory prerequisite `beachhead-tam` in state `Met`, no resumable run. It is the
@@ -244,8 +268,8 @@ The plan's row `customer-profile` is `NotStarted` at `T2`, and the project stand
 7. `mentat-hypothesis` writes the hypothesis about `CS.JOBS-03`; `checkpoint_run` on the Hypothesise
    step, its `procedureId` from `sharedSteps`, with the hypothesis's id in `producedHypothesisIds`.
 8. `end_run(runId, outcome: "Completed", summary: "Five interviews with gym-goers. …")` — **no
-   `verdict`**. The level is `Experiment`, so the run only records what was written; whether the top
-   job holds is settled by an experiment, and sending a verdict here is refused.
+   `verdict`**. The level is `Hypotheses`, so the run only records what was written; whether the top
+   job holds is settled later by an experiment, and sending a verdict here is refused.
 9. Report the row's new status — `Completed` — the reference codes the entries answered, the
    hypothesis, and the order still waiting.
 

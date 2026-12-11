@@ -75,7 +75,7 @@ forgoes, the fit it reached, its brochure. A feature is read with `get_product`.
 | our business as it is today, the offer an existing business sells now, one per profile | `add_our_business_as_it_is_today` with the profile's id (`profileId`), `title`, `body` and `citations` (empty while nothing shows it yet); its lines, relievers and creators then with `add_entry` and `ownerId` it, a line naming our product as on ours, connected as ours are |
 | what ours forgoes and why, its brochure | `update_entry` on our value proposition, `whatItForgoesAndWhy` and `brochure` in its `fields` |
 | where a pain reliever or gain creator comes from when not the products and services ("30-day money-back guarantee", "the price") | `offerPartItComesFrom` in its `fields` |
-| the kind of fit reached | `reach_fit`: problem–solution fit with the reason to switch from what they use today, then product–market, then business model, one at a time |
+| the kind of fit reached | `reach_fit`: problem–solution fit with the reason to switch from what they use today, then product–market, then business model, one at a time, each of the last two once its hypotheses hold |
 
 **A line of ours points at our product.** A line of a value proposition of ours without `productId`
 is refused: "<code> is ours; a line of its value map points at the product it builds on. Write the
@@ -99,6 +99,17 @@ as it is today and what they use today carry a value map and sit in the fit chec
 profile; neither is designed nor reaches a fit, and a design write on either is refused "<code> is not
 ours to design." "Profile <code> already has our business as it is today, <code>." means it is mapped:
 write inside the one there.
+
+**Each of the last two fits rests on hypotheses**: those `product-market-fit-hypotheses` handed over
+for product–market fit, and `business-model-fit-hypotheses` for business model fit, about the value
+proposition or an entry of its value map, the retired ones aside. `reach_fit` is refused, and nothing
+is recorded, when:
+
+| Refused | Because |
+| --- | --- |
+| "ProductMarket fit rests on the hypotheses 'product-market-fit-hypotheses' hands over, and it has handed over none for value proposition <code>." | that operation never handed over one about it; business model fit always, until its operation is released |
+| "Value proposition <code> reaches ProductMarket fit once every hypothesis 'product-market-fit-hypotheses' handed over for it holds: <code> is untested, <code> is refuted." | the ones named do not hold: test the untested; the refuted are the founder's to decide |
+| "Value proposition <code> reaches ProductMarket fit once a hypothesis about the value proposition itself holds, …" | every one handed over is about an entry of its value map; the last one that operation writes, about the value proposition, is missing |
 
 **The coverage rows say how well what they use today does each top item.** `write_top_item_coverages`
 takes a value proposition of what they use today (`valuePropositionId`) and `coverages`, one row per

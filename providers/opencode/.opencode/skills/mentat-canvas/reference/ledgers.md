@@ -91,7 +91,7 @@ that charges it a premium. Record what you notice; the pair is stored unordered.
 
 | Call | Arguments | Effect |
 | --- | --- | --- |
-| `record_contradiction` | `entryAId`, `entryBId`, `summary`, `severity` (Low, Medium, High, Critical) | Open. A Critical open contradiction blocks the canvas gates, deliberately. |
+| `record_contradiction` | `entryAId`, `entryBId`, `summary`, `severity` (Low, Medium, High, Critical) | Open, until a person rules on it. |
 | `rule_contradiction` | `severity`; `ruling` AcceptedA, AcceptedB, Merged, Deferred, Dismissed + `notes` | Severity first, then the ruling. Every ruling but Deferred is final and never touches the two entries. |
 
 The ruling is a person's; record the one they made. A changed mind is a new contradiction, not a

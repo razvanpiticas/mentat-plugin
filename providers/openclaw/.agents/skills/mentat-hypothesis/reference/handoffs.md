@@ -2,7 +2,7 @@
 
 ## From `mentat-operation` (in)
 
-The operation invokes this skill when its package's validation level is `Experiment` and the
+The operation invokes this skill when its package's validation level is `Hypotheses` and the
 checkpoint of its last own step answered the hand-over. It passes, in words, in this order — the last
 two rows only when the hand-over carries no test order:
 

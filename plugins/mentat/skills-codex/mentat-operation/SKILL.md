@@ -1,6 +1,6 @@
 ---
 name: "mentat-operation"
-description: "Run one operation of a Mentat project's plan end to end — read its package and what it says to read first, follow its steps in order, ask the founder where a step asks, write what the steps produce on the canvas or the project's idea inside a run, checkpoint after every step, send the project back to earlier operations where a step or the end says so, say which goals a step changed what they rest on and ask before proposing a change to them, hand the entries an Experiment operation names to the hypothesis skill, design the mapping operation's experiments with the experiment skill, end with a verdict only where its level asks for one, and hand to the gate check when the last row below the build is done. Use when the person names a row of the plan, says \"run the next one\" or \"run the next operation\", or asks for an operation of the method to be done; and when the Heartbeat advances the plan. A person's request for a row reaches it through mentat-agent, which boots the agent the row's run is recorded under."
+description: "Run one operation of a Mentat project's plan end to end — read its package and what it says to read first, follow its steps in order, ask the founder where a step asks, write what the steps produce on the canvas or the project's idea inside a run, checkpoint after every step, send the project back to earlier operations where a step or the end says so, say which goals a step changed what they rest on and ask before proposing a change to them, hand the entries a Hypotheses operation names to the hypothesis skill, design the mapping operation's experiments with the experiment skill, end with a verdict only where its level asks for one, and hand to the gate check when its row was the last before the Build gate. Use when the person names a row of the plan, says \"run the next one\" or \"run the next operation\", or asks for an operation of the method to be done; and when the Heartbeat advances the plan. A person's request for a row reaches it through mentat-agent, which boots the agent the row's run is recorded under."
 ---
 
 # Mentat operation
@@ -92,12 +92,15 @@ same `overview`. A procedure whose instructions start "Existing business:" is do
    one among them, is refused with the plan's operations, so take the one they meant from those. They
    named a position: `get_roadmap` with it as `fromPosition`, the first row answered. They
    said "next", or a routine fired this: the brief's `project.roadmap.next` (`boot_agent`,
-   `get_project_state`) is the row; with no brief, `get_roadmap` and the first row that is
-   `NotStarted`, `Paused`, `Failed` or `Cancelled`, read again from `fromPosition` one past the last
-   row's position while `rowsLeftOut` is above 0 and none is found. A row whose `publicationState` is
-   `ComingSoon` is not released: never run it, and when it is the first such row, or `roadmap.next` is
-   null with `roadmap.waitsForRelease` set, nothing is next — say the released part of the plan is done,
-   name what is coming, and stop. Why: nobody can run it until it is released. A `Skipped` row is not run: say
+   `get_project_state`) is the row; with no brief, `get_roadmap` and the first released row
+   that is `NotStarted`, `Paused`, `Failed` or `Cancelled`, read again from `fromPosition` one past the
+   last row's position while `rowsLeftOut` is above 0 and none is found. A row whose `publicationState`
+   is `ComingSoon` is not released: never run it, and pass over it to the released row after it. When no
+   such row is found, or `roadmap.next` is null, nothing is next: stop, and say why. A released row is
+   `Running` (`roadmap.inFlight`): say it is running, and name the coming soon row this part of the plan
+   waits for when `roadmap.waitsForRelease` names one. None is running: say the released part of the plan
+   is done, and name what is coming. Why: nobody can run a
+   coming soon row until it is released, and a released row after it can be run today. A `Skipped` row is not run: say
    why it was skipped, its `skipReason` on the row whole (`get_roadmap` with its `itemId`), and stop. In a session, when what they named matches no row or matches several: STOP and use Codex's structured user-input tool when available; if it is unavailable, ask directly in chat to clarify.
    Unattended, a row that cannot be resolved is a message through `mentat-inbox` naming what was
    asked and what was not found, then stop.
@@ -108,9 +111,9 @@ same `overview`. A procedure whose instructions start "Existing business:" is do
    before step 3. Why: an answer past 40,000 characters is not read whole. What each part of it is for is in [reference/running-a-row.md](reference/running-a-row.md): the definition and the theme
    question; the steps in order, each with what it asks the founder; the target slots — a block and a
    kind, or the project's idea, with the idea itself; the operations it goes back to (`revisits`), in
-   order; on an `Experiment` operation its hand-over to hypotheses (`handOver`) and the one step
+   order; on a `Hypotheses` operation its hand-over to hypotheses (`handOver`) and the one step
    every such operation shares, Hypothesise (`sharedSteps`); the prerequisites, the latest run, a
-   resumable run and the build check line (`buildCheck`). A `resumableRun` means somebody paused this
+   resumable run and the gate a person opens next (`gateAhead`). A `resumableRun` means somebody paused this
    row: go to [Resuming](#resuming).
 3. **Read first.** The description opens with "Read first:" and names what the operation reads, each
    with the tool that answers it — `get_project`, `get_ideation`, `get_block`, `get_customer_segment`,
@@ -129,8 +132,8 @@ same `overview`. A procedure whose instructions start "Existing business:" is do
    checkpoint sent the project back here. Keep the run id: every write from here carries it as
    `runId`. The answer also names the row's item on the board, its id and its `W-` code: the server
    moves it with this run, its steps as its sub-items, so you never transition it. A refusal naming
-   operations that have not run is the prerequisite check, and one saying the build is held is a
-   build row before the build check passed — see [Refusals](#reading-a-refusal).
+   operations that have not run is the prerequisite check, and one naming a closed gate is a row of
+   `T7` or later past it — see [Refusals](#reading-a-refusal).
 
    **Then tell the founder what this operation is, before its first step.** In a session, your first
    message of the run gives the operation's explainer from the package — `definition.explainer.text`,
@@ -222,7 +225,7 @@ same `overview`. A procedure whose instructions start "Existing business:" is do
      belongs to no step. The answer's `goalsToReview` lists the goals resting on what the step
      rewrote: [Goals to review](#goals-to-review), before the next step. The last checkpoint (or
      `end_run`) carries `inShortReadings`: [The In short](reference/running-a-row.md#the-in-short).
-6. **End as the level says** — [Levels](#what-the-validation-level-decides). On an `Experiment`
+6. **End as the level says** — [Levels](#what-the-validation-level-decides). On a `Hypotheses`
    operation the last own step's checkpoint answers the hand-over, and the shared step follows.
 7. **Type the links.** Invoke `mentat-linker` with the run before ending it.
 8. **End the run.** `end_run(projectId, runId, outcome: "Completed", summary, verdict?,
@@ -238,11 +241,11 @@ same `overview`. A procedure whose instructions start "Existing business:" is do
    whether any is worth recording as an insight: `record_operation_insight` (a pitfall, a niche it
    does not fit) or `record_procedure_insight` on the step that misled, on the person's word only.
    Read `list_insights` on the subject first; supersede a draft that already says it.
-10. **The build check.** When the package's `buildCheck.isDue` was false and `get_gate_status` now
-    says `isDue` — this row was the last below the build — say so and invoke `mentat-gate-check` —
-    unless `mentat-advance` handed you the row: then say in the summary that the build check is due
-    and hand back; one row per firing, and the check is the next firing's. A row that finishes its
-    tier opens the next tier with no gate: nothing to check.
+10. **The gate to check.** When the package's `gateAhead.isDue` was false and `get_gate_status` now says
+    the Build gate or the Fit gate is due — this row was the last one before it — say so and
+    invoke `mentat-gate-check` — unless `mentat-advance` handed you the row: then say in the summary
+    which gate is due and hand back; one row per firing, and the check is the next firing's.
+    A row that finishes an earlier tier checks nothing: the gate after it opens on its own.
 
 ## Asking the founder
 
@@ -316,7 +319,7 @@ Unattended, the verdict is proposed through the inbox with `proposedVerdict`, wh
 they stand. A run that reached a conclusion the business did not like is `Completed` with
 `Invalidated`, never `Failed`.
 
-**`Experiment`.** The operation's own steps write; then the checkpoint of the last of them answers
+**`Hypotheses`.** The operation's own steps write; then the checkpoint of the last of them answers
 the **hand-over** (`handOver`): "Hypothesise now", the operation's "validated when" and its own
 instruction, and its test orders — each `Open` with the entries to write hypotheses about, by id and
 code, each one the run chose with its `signedOffSentence`, or waiting for an earlier order to hold. A
@@ -444,7 +447,7 @@ in the reply.
 - A goal to review is one escalation that does not pause the run ([Goals to review](#goals-to-review)).
 - No insight is recorded. The blockers go in the summary, which is the run report the person reads
   in the morning.
-- The build check: when this row was the last below the build, invoke `mentat-gate-check`; it decides
+- The Build gate, or the Fit gate: when this row was the last before it, invoke `mentat-gate-check`; it decides
   what a routine may do there. Handed the row by `mentat-advance`, say it in the summary instead and
   hand back: the check is the next firing's.
 - Handed the row by `mentat-advance`, you are handed the firing's run id too. Your `end_run`
@@ -501,17 +504,17 @@ The `mentat` skill's table and `mentat-canvas`'s, plus:
   escalation is the whole act. "The prerequisites are not met, tell me whether to force past" written
   into the reply raises nothing, and nobody ever picks the row up. `forcePastPrerequisites: true` is
   sent only on the person's word.
-- `start_run` "'{slug}' is a build row and the build is held: … have not passed the build check. A
-  person may force the start.": the build check has not passed. In a session, say which gates and
-  ask whether to start anyway, which the run records as started while the build was held.
-  STOP and use Codex's structured user-input tool when available; if it is unavailable, ask directly in chat to clarify. `forcePastTheBuildCheck: true` is sent only on the person's word. Unattended,
-  one escalation through `mentat-inbox` naming the gates and both ways forward — run what the build
-  check names, or force the start — then stop; no run was opened.
+- `start_run` "'{slug}' is a row of {tier}, past the {name} gate: the {name} gate … A person may force
+  the start.": the first gate between the project and the row is closed, or it passed and waits for a
+  person to open it. In a session, say which, give the gate's `webUrl` (`get_gate_status`), where they
+  open it, and ask whether to start anyway, which the run records as started while its gate was closed.
+  STOP and use Codex's structured user-input tool when available; if it is unavailable, ask directly in chat to clarify. `forcePastTheGate: true` is sent only on the person's word. Unattended,
+  one escalation through `mentat-inbox` with the refusal, the gate's `webUrl` and both ways forward —
+  finish what the gate waits for, or force the start — then stop; no run was opened.
 - `start_run`, `get_operation_package` or `append_roadmap_operation` "is coming soon: it is not
   released yet": the operation is not released, and nothing forces past it. Say it is coming soon,
   name it, and stop; never retry, never start or append another row in its place. Unattended, say it
-  in a message through `mentat-inbox` as well. Why: nobody can run it until it is released, and the
-  plan's next row waits for it.
+  in a message through `mentat-inbox` as well. Why: nobody can run it until it is released.
 - `start_run` "is skipped on the roadmap": say the reason and stop; include_roadmap_item is the
   person's call. Unattended, that reason reaches the person as a message through `mentat-inbox`, not
   only in the reply.
@@ -546,8 +549,8 @@ question, R a risk, IDEA an idea, W a task or another item on the board, DEC a d
 code starts with its block's: CS Customer Segments, VP Value Proposition, CH Channels, CR Customer
 Relationships, RS Revenue Streams, CO Cost Structure, KR Key Resources, KA Key Activities, KP Key
 Partners, CL Competitive Landscape, MM Market Mechanics, ID Innovation and Dislocation. Name a block by
-its name, a step of the plan by its title, a phase of the plan by what it finds out — never a tier
-code such as T2 alone. A bare code belongs only in a tool call.
+its name, a step of the plan by its title, a tier of the plan by its name, Discovery or Economics —
+never its code, such as T4, alone. A bare code belongs only in a tool call.
 
 **Give the person a link to every item you create or change, never its text.** The person reviews
 what you wrote on its page in the web app, not in the chat. Every write's answer carries `webUrl`,
@@ -568,7 +571,7 @@ per row: four decisions to accept are four links. Why: a screen named in words l
 find the row among the others, and the link opens that row. Every answer about a row carries its link,
 the write that made it and the read that lists it. A row an item waits on carries its own
 (`waitsOn.webUrl`), a proposed task the link to the request that approves it
-(`waitsOnApproval.webUrl`), and the build is started at the build check's `webUrl`. No link in
+(`waitsOnApproval.webUrl`), and a gate is opened at the gate's `webUrl`. No link in
 hand? Read the row again and give the one the read answers; never write an address yourself, and never
 name the screen in its place. In a message, an escalation and a run's summary too, write the link out
 in full.
@@ -584,13 +587,13 @@ in full.
   is refused.
 - **The founder answers the founder's questions.** In a session in the chat, unattended at the
   `webUrl` of the ask you raised; never in your words, and never skipped.
-- **The verdict belongs to the level.** `Checkpoint` requires one; `Experiment` and `None` refuse one.
+- **The verdict belongs to the level.** `Checkpoint` requires one; `Hypotheses` and `None` refuse one.
 - **`Invalidated` is a conclusion, `Failed` is an accident.** Do not soften one into the other.
 - **Going back is on the list, in order.** Never add a row to the plan yourself to send the project
   back: the revisits go on the checkpoint or the ending, and the server places them.
-- **A person decides the verdict, the force, the skip, the build check and a goal's change** in a
+- **A person decides the verdict, the force, the skip, the check of a gate and a goal's change** in a
   session; unattended, each is an escalation through `mentat-inbox`, never a guess and never a
   question put in the reply.
-- **An `Experiment` operation designs no test.** Hypothesise is its one shared step; the experiments
+- **A `Hypotheses` operation designs no test.** Hypothesise is its one shared step; the experiments
   are the mapping operation's.
 - **Report by code**, and report what the tools answered, not what you intended.

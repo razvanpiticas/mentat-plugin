@@ -64,8 +64,11 @@ account manager, a contractor. Their name is all there is; there is nobody to as
 ## `project` — where the venture stands
 
 The same record `get_project_state` answers, read once here. `roadmap` carries `lastCompleted`,
-`inFlight`, `next`, `buildCheck` (where the build stands — `Held`, `AwaitingUnlock` or `Unlocked` —
-whether the build check is due, and the rows left before it) and `hasThesis`; `inboxPendingCount` is how many rows wait
+`inFlight`, `next`, `waitsForRelease` (the coming soon row that holds the tier the project stands at, or
+null; `next` beside it is a released row further down the plan), `gateAhead` (the gate a person opens
+next: its `name`, whether it is `Closed` or `AwaitingUnlock`, whether it is due, and the rows left before
+it; null once every gate a person opens is open) and
+`hasThesis`; `inboxPendingCount` is how many rows wait
 for the person you work for; `changesSinceLastRun`, `changesLeftOut` and `changesTruncated` are the delta
 since your last ended run — each change in short (the table, the row's id and code, its `subject`, the
 kind, the property moved, who, which run, when; never the values), the newest that fit beside every

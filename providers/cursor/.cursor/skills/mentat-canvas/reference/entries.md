@@ -436,7 +436,7 @@ the same call, against the version the text change produced.
 ## Retire versus delete
 
 `retire_entry` keeps the entry with a reason and, when another entry took its place,
-`supersededByEntryId`; the canvas shows it struck through and gates stop counting it. It is refused
+`supersededByEntryId`; the canvas shows it struck through and no gate reads it. It is refused
 while a hypothesis about the entry is under test. `delete_entry` removes the entry, every hypothesis
 about it, every contradiction it is a side of and every connection it is an end of, and is refused
 once one of those hypotheses has a started experiment, while live entries sit inside it, or while

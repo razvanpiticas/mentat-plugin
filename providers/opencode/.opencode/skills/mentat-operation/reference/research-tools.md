@@ -86,7 +86,7 @@ it backs, the entry or the fact inside a part: its `reference` (the link), `who`
 `upvotes`, `comments` and `views` where the place shows them. Ten quotes behind a pain are ten
 citations. The statement carries its status: `Reported` when an outside source says it, `Confirmed`
 when the founder's own data shows it or you checked it first-hand, `Inferred` when reasoned from
-other facts. Never park findings in a note entry. Why: the next operations and the gate read the
+other facts. Never park findings in a note entry. Why: the next operations read the
 statements and what backs them; a finding left in a note never reaches them.
 
 ## The tools

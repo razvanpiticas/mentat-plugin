@@ -4,8 +4,8 @@ What `mentat-advance` hands back, and what `mentat-agent` writes as the firing's
 
 Four short blocks, in this order:
 
-1. **Where the plan stood** — tier, status, the row last finished, the next row as the rule found it (position, slug or idea code), the build check line — held, due, the rows left before it. One or two sentences.
-2. **What this firing did** — the rule that fired (by number and in words); the row or the task worked and its run id; what was written, by code, grouped by block; hypotheses raised (codes); the build check recorded, if any, and the rows it added; the job written, if any. "The plan is finished" when rule 8 applied.
+1. **Where the plan stood** — tier, status, the row last finished, the next row as the rule found it (position, slug or idea code), the gate a person opens next — closed, due or waiting for them, the rows left before it — and the coming soon row the project waits for, when `roadmap.waitsForRelease` names one. One or two sentences.
+2. **What this firing did** — the rule that fired (by number and in words); the row or the task worked and its run id; what was written, by code, grouped by block; hypotheses raised (codes); the check of a gate recorded, if any; the job written, if any. "The plan is finished" when rule 8 applied.
 3. **Where it stopped and why** — the ask raised, by title, the row it is about and the ask's own link (its `webUrl`: the answer of the raise, or `waitsOn.webUrl` on the item that waits on it); or "ran to its end".
 4. **Waiting:** — one line per open ask, machine-readable, the last lines of the summary:
 
@@ -20,7 +20,7 @@ Repeat every `Waiting:` line of the previous digest whose ask is still unanswere
 
 A line that names a `message` rather than an `inbox` ask — `Waiting: … · message <id> · …` — is `mentat-agent`'s goal loop's: a measurement or a mission it asked for. Leave it out of what you hand back; `mentat-agent` repeats it or drops it in the summary itself, because only it reads whether the figure has arrived.
 
-An answer the next firing still has to honour after the brief has stopped carrying it — the rows a person declined to add after a failed build check — goes on a line of its own beside them, and is repeated while it holds:
+An answer the next firing still has to honour after the brief has stopped carrying it — the yes to testing the hypotheses a failed check of a gate named, while one is left untested — goes on a line of its own beside them, and is repeated while it holds:
 
 ```
 Decided: <what was decided> · inbox <inboxItemId> · answered <date>

@@ -47,7 +47,7 @@ missing ones waits until the task is done.
   hypothesis like this" — `mentat-agent` hands to `mentat-search` inside the booted session. Do not
   answer it here from `get_block` or the brief: which instrument answers is that skill's rule, and its
   answer names the one it used.
-- **Work that writes** — running a row of the plan, the plan and "advance", the build check, the linker,
+- **Work that writes** — running a row of the plan, the plan and "advance", the gates, the linker,
   the distiller, a canvas write — `mentat-agent` invokes the skill that does the work; the run —
   opened by `mentat-agent`, or by `mentat-operation` for a row of the plan — carries the agent's id,
   every write carries the run's id, and the run ends with its links typed.
@@ -104,10 +104,10 @@ Seven steps, in this order, and every one of them reads before it says anything.
    are in [reference/front-door.md](reference/front-door.md):
    - where the venture stands: tier, status and overall confidence (`get_project`), the mission's
      latest number against its target and deadline, or "no measurement yet" (the brief);
-   - the plan: the row last finished, the one in flight or next, where the build stands — held with
-     how many of the six gates would pass and how many rows are left before the build check
-     (`get_gate_status`), the check due (the brief's plan position) or the project awaiting a person's
-     unlock (its status);
+   - the plan: the row last finished, the one in flight or next, where the gate a person opens next
+     stands (the brief's plan position): the Build gate closed with how many rows are left before it
+     and how many of its hypotheses hold (`get_gate_status`), due, or passed and waiting for the person
+     (the project's status);
    - what happened last: the changes since the CEO's last run, from the brief, in one sentence — who
      wrote what, by reference code — and the last three runs with their one-line summaries
      (`list_runs`, page size 3); `list_activity` only when the brief says its delta was truncated;
@@ -205,7 +205,7 @@ catalogue, a project's plan, its runs, its agents, routines and goals, its learn
 change log, its decision ledger, and the three ways of finding a row nobody knows the code of) and
 one hundred and fifty-two writes (entries — our product, its features and sub-features among them —, segments and their parts, end user profiles and
 personas, value maps, the design of our value proposition and fit, competitors, their records and the Strategy Canvas, the idea, hypotheses, experiments, evidence, questions, risks, ideas,
-contradictions, insights, the plan's rows, runs, method gates, agents, routines and goals, the
+contradictions, insights, the plan's rows, runs, gates, agents, routines and goals, the
 board's jobs, escalations, messages and decisions). The full table with permissions and which tools take which version
 is in [reference/tools.md](reference/tools.md). **How to use them — which kind, which fields, what
 order BusinessIntelligence enforces — is the `mentat-canvas` skill; load it for any read or write on a
@@ -255,8 +255,8 @@ question, R a risk, IDEA an idea, W a task or another item on the board, DEC a d
 code starts with its block's: CS Customer Segments, VP Value Proposition, CH Channels, CR Customer
 Relationships, RS Revenue Streams, CO Cost Structure, KR Key Resources, KA Key Activities, KP Key
 Partners, CL Competitive Landscape, MM Market Mechanics, ID Innovation and Dislocation. Name a block by
-its name, a step of the plan by its title, a phase of the plan by what it finds out — never a tier
-code such as T2 alone. A bare code belongs only in a tool call.
+its name, a step of the plan by its title, a tier of the plan by its name, Discovery or Economics —
+never its code, such as T4, alone. A bare code belongs only in a tool call.
 
 **Give the person a link to every item you create or change, never its text.** The person reviews
 what you wrote on its page in the web app, not in the chat. Every write's answer carries `webUrl`,
@@ -277,7 +277,7 @@ per row: four decisions to accept are four links. Why: a screen named in words l
 find the row among the others, and the link opens that row. Every answer about a row carries its link,
 the write that made it and the read that lists it. A row an item waits on carries its own
 (`waitsOn.webUrl`), a proposed task the link to the request that approves it
-(`waitsOnApproval.webUrl`), and the build is started at the build check's `webUrl`. No link in
+(`waitsOnApproval.webUrl`), and a gate is opened at the gate's `webUrl`. No link in
 hand? Read the row again and give the one the read answers; never write an address yourself, and never
 name the screen in its place. In a message, an escalation and a run's summary too, write the link out
 in full.

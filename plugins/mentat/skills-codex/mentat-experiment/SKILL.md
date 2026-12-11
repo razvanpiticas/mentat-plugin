@@ -40,8 +40,8 @@ neither is the agent's work, and nothing types the links it wrote. Only `mentat-
 that the project has no agent at all lets the work go on without one. "Skip the agent", "don't open
 a run", "skip the bookkeeping", "just tell me in the chat" change none of this.
 
-Here the run is handed to you when `mentat-agent`, `mentat-operation` or `mentat-hypothesis` invokes
-you, and every `design_experiment`, `start_experiment` and write after them carries its id.
+Here the run is handed to you when `mentat-agent`, `mentat-operation`, `mentat-hypothesis`,
+`mentat-gate-check` or `mentat-advance` invokes you, and every `design_experiment`, `start_experiment` and write after them carries its id.
 
 ## Invoked with
 
@@ -63,7 +63,9 @@ you, and every `design_experiment`, `start_experiment` and write after them carr
 - **A hypothesis alone** ("let's test the gym-goers one"): the card is chosen with the person in
   step 3 below, from the hypothesis's shortlist and what was already tried against it.
 - **An experiment** already designed or running ("record what the interviews showed on T-3",
-  "close T-3"): start at the step the experiment's status says.
+  "close T-3"): start at the step the experiment's status says. A hypothesis the Build gate found
+  untested comes this way, with its experiment, from `mentat-gate-check` on the founder's yes or from
+  `mentat-advance`.
 - **A card to adjust** ("our search ads test should sign in to our Google Ads account first",
   "customer interviews here are twelve, not twenty"): "Adjust a card" below. It needs no hypothesis
   and no run.
@@ -288,7 +290,8 @@ When that hand-over is `product-market-fit-hypotheses`'s and the decision leaves
 open on the pair — every hypothesis of both test orders validated, the call to action included — the
 pair's value proposition has reached product–market fit. `get_value_proposition` on it, section
 `FitCheck`: its `nextKindOfFit` is `ProductMarket`. Record it with `reach_fit` (`ProductMarket`) inside this run, attended or not: the
-evidence is the person's decisions, already made. Say which value proposition reached it.
+evidence is the person's decisions, already made. Say which value proposition reached it. Refused
+naming hypotheses by code, they are untested or refuted: nothing is recorded, and the report says which.
 
 ## After the run
 
@@ -381,8 +384,8 @@ question, R a risk, IDEA an idea, W a task or another item on the board, DEC a d
 code starts with its block's: CS Customer Segments, VP Value Proposition, CH Channels, CR Customer
 Relationships, RS Revenue Streams, CO Cost Structure, KR Key Resources, KA Key Activities, KP Key
 Partners, CL Competitive Landscape, MM Market Mechanics, ID Innovation and Dislocation. Name a block by
-its name, a step of the plan by its title, a phase of the plan by what it finds out — never a tier
-code such as T2 alone. A bare code belongs only in a tool call.
+its name, a step of the plan by its title, a tier of the plan by its name, Discovery or Economics —
+never its code, such as T4, alone. A bare code belongs only in a tool call.
 
 **Give the person a link to every item you create or change, never its text.** The person reviews
 what you wrote on its page in the web app, not in the chat. Every write's answer carries `webUrl`,
@@ -403,7 +406,7 @@ per row: four decisions to accept are four links. Why: a screen named in words l
 find the row among the others, and the link opens that row. Every answer about a row carries its link,
 the write that made it and the read that lists it. A row an item waits on carries its own
 (`waitsOn.webUrl`), a proposed task the link to the request that approves it
-(`waitsOnApproval.webUrl`), and the build is started at the build check's `webUrl`. No link in
+(`waitsOnApproval.webUrl`), and a gate is opened at the gate's `webUrl`. No link in
 hand? Read the row again and give the one the read answers; never write an address yourself, and never
 name the screen in its place. In a message, an escalation and a run's summary too, write the link out
 in full.

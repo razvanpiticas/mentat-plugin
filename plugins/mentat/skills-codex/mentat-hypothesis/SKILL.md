@@ -7,7 +7,7 @@ description: "Propose hypotheses on a block of a Mentat canvas — write them in
 
 A hypothesis is one sentence the business is betting on, written so a test can settle it. This
 skill carries none of the method for writing one: the method is the Hypothesise step, the one step
-every `Experiment` operation shares, a procedure of the catalogue; what must be true for a block is in
+every `Hypotheses` operation shares, a procedure of the catalogue; what must be true for a block is in
 that block's definition. Both are fetched when you start and followed as read. What is here is the mechanics: which calls, in what order, what to ask,
 what to hand on.
 
@@ -64,9 +64,9 @@ Here the run is handed to you when `mentat-agent`, `mentat-operation`, `mentat-g
 
 1. **Fetch the method.** `get_procedure` with the Hypothesise step's code. From an operation, the
    code is handed over, and the read carries the operation's `runId`, so it lands in the run's log
-   before the step's checkpoint. Otherwise read it where every `Experiment` operation lists the steps it
+   before the step's checkpoint. Otherwise read it where every `Hypotheses` operation lists the steps it
    shares: `list_operation_definitions` with the project, any operation whose `validationLevel` is
-   `Experiment` and whose `publicationState` is `Published` (a `ComingSoon` one is refused when it is
+   `Hypotheses` and whose `publicationState` is `Published` (a `ComingSoon` one is refused when it is
    opened, so it is never chosen), `get_operation_definition` on it, and in its `sharedSteps` the one named
    Hypothesise. Never type a code from memory. Read the step whole before anything else; its steps
    are what you do, and its words for the checks, the scores and the map are the words you use.
@@ -198,7 +198,7 @@ and never unattended: the blockers go in the run report and the person decides i
 - `CONFLICT` saying the wording cannot change — the hypothesis is scored. A different sentence is a
   different hypothesis: write a new one and retire the old with the reason.
 - `NOT_FOUND` on `get_procedure` for the Hypothesise step — the catalogue is missing the step every
-  `Experiment` operation shares; say so and stop. Do not write hypotheses from memory of the method.
+  `Hypotheses` operation shares; say so and stop. Do not write hypotheses from memory of the method.
 - `INVALID_ARGUMENT` naming the scores and their reasons — a score was sent without its reason, or
   one of the four alone. Send the two scores with both reasons, each one line.
 - `INVALID_ARGUMENT` naming `title` — it is blank, over 80 characters or over one line. Name the
@@ -214,8 +214,8 @@ question, R a risk, IDEA an idea, W a task or another item on the board, DEC a d
 code starts with its block's: CS Customer Segments, VP Value Proposition, CH Channels, CR Customer
 Relationships, RS Revenue Streams, CO Cost Structure, KR Key Resources, KA Key Activities, KP Key
 Partners, CL Competitive Landscape, MM Market Mechanics, ID Innovation and Dislocation. Name a block by
-its name, a step of the plan by its title, a phase of the plan by what it finds out — never a tier
-code such as T2 alone. A bare code belongs only in a tool call.
+its name, a step of the plan by its title, a tier of the plan by its name, Discovery or Economics —
+never its code, such as T4, alone. A bare code belongs only in a tool call.
 
 **Give the person a link to every item you create or change, never its text.** The person reviews
 what you wrote on its page in the web app, not in the chat. Every write's answer carries `webUrl`,
@@ -236,7 +236,7 @@ per row: four decisions to accept are four links. Why: a screen named in words l
 find the row among the others, and the link opens that row. Every answer about a row carries its link,
 the write that made it and the read that lists it. A row an item waits on carries its own
 (`waitsOn.webUrl`), a proposed task the link to the request that approves it
-(`waitsOnApproval.webUrl`), and the build is started at the build check's `webUrl`. No link in
+(`waitsOnApproval.webUrl`), and a gate is opened at the gate's `webUrl`. No link in
 hand? Read the row again and give the one the read answers; never write an address yourself, and never
 name the screen in its place. In a message, an escalation and a run's summary too, write the link out
 in full.

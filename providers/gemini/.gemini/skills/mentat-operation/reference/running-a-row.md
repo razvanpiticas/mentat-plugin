@@ -1,6 +1,6 @@
 # Running a row, step by step
 
-Load this when starting a run, when the level is Experiment, when the row is the mapping operation,
+Load this when starting a run, when the level is Hypotheses, when the row is the mapping operation,
 when the run is unattended, or when `start_run` says the agent already holds a run. The rules a run
 has to follow unattended are in the skill body, not here; this file carries the detail of what each
 part of the package is for, who writes what in the mapping operation, the exact escalation bodies,
@@ -19,13 +19,13 @@ what to do when the agent already holds a run, and the shape of the report.
 | `definition.explainer` (`text`, `webUrl`, `media[]`), `outputWebUrl` | The first message of a run in a session: what the operation is, the page where its video plays (`webUrl`), and where what the run writes is read (`outputWebUrl`). `media[]` says what each video or picture is: its `kind`, `alternativeText`, `caption`, and on a video its `durationInSeconds`. In short: a video's transcript is not here, the founder watches the video on `webUrl` and `get_operation_definition` answers it. Null when none is written |
 | `definition.founderInput` (`need`, `stepCodes`) | The operation's founder input in short: the strongest a step asks (`Always`, then `WhenInstructionsSay`, then `None`) and the codes of the steps that ask |
 | `revisits` | The operations this one may send the project back to, in order: the only ones `revisitOperationIds` may name |
-| `handOver` | On an `Experiment` operation: the entry kinds it hands to hypotheses, in test orders — by rank, how many of each from the top (`EntryKind`), or the entries the run chose (`ChosenEntries`), named on the `chosenHypotheses` of the step that chooses them — and its instruction. The checkpoint of the last own step answers it resolved: the entries themselves, each one the run chose with its `signedOffSentence`. No lines: the checkpoint answers no test order, and Hypothesise works from the "validated when" sentence and the entries the run wrote |
-| `sharedSteps` | On an `Experiment` operation: Hypothesise, the one step every such operation shares, in short with the `procedureId` its checkpoint names and the code `get_procedure` reads it by |
+| `handOver` | On a `Hypotheses` operation: the entry kinds it hands to hypotheses, in test orders — by rank, how many of each from the top (`EntryKind`), or the entries the run chose (`ChosenEntries`), named on the `chosenHypotheses` of the step that chooses them — and its instruction. The checkpoint of the last own step answers it resolved: the entries themselves, each one the run chose with its `signedOffSentence`. No lines: the checkpoint answers no test order, and Hypothesise works from the "validated when" sentence and the entries the run wrote |
+| `sharedSteps` | On a `Hypotheses` operation: Hypothesise, the one step every such operation shares, in short with the `procedureId` its checkpoint names and the code `get_procedure` reads it by |
 | `resolvedTargetSlots[]` (`blockCode`, `entryKindCode`, `entryKindStorage`, or the idea) | Where the steps write; an idea slot is written with the idea tools |
 | `ideation` | The project's idea, when a slot targets it: the starting point, the candidates, the statement in force |
 | `prerequisites[]` (`slug`, `kind`, `state`) | What `start_run` will check; a `Mandatory` one not `Met` is the refusal coming |
 | `latestRun`, `resumableRun` | Resume, or start fresh. Each in short: its id, status and when it started; `get_run` reads the paused run whole before it is resumed |
-| `buildCheck` (`standing`, `isDue`, `rowsLeftBeforeTheCheck`) | Where the build stands, and how many rows below the build are left before the build check; a build row (`T7`, `T8`) does not start while the build is held |
+| `gateAhead` (`name`, `standing`, `isDue`, `rowsLeftBeforeIt`) | The gate a person opens next, and how many rows are left before it. A row of `T7`, `T8` or `T9` above the tier the project stands at does not start while it is closed |
 
 ## The step loop
 
@@ -102,7 +102,7 @@ after its last own step is checkpointed; then `mentat-hypothesis` with that hand
 step checkpointed by its `sharedSteps` `procedureId`, and `end_run` with no verdict — the skill
 body's "A later test order, once it opens".
 
-An `Experiment` operation's run designs no experiment after Hypothesise: the summary names the
+A `Hypotheses` operation's run designs no experiment after Hypothesise: the summary names the
 hypotheses it wrote, and the mapping operation designs their tests later, from every hypothesis on
 one map.
 
@@ -179,8 +179,8 @@ escalation below.
 
 Their rows — who raises, the subject, the body's order, the proposed answer — are in
 `mentat-inbox`'s `reference/asks.md`: "A step that asks the founder", "A missing key, tool or access",
-"Checkpoint verdict", "A goal to review", "A prerequisite refusal", "A build row while the build is
-held". The bodies this skill writes, through `mentat-inbox`, `raise_escalation`, `runId` set:
+"Checkpoint verdict", "A goal to review", "A prerequisite refusal", "A row past a closed
+gate". The bodies this skill writes, through `mentat-inbox`, `raise_escalation`, `runId` set:
 
 **A step that asks the founder** — `procedureId` the step's, no subject. Title: the step's
 `founderQuestion` (its `founderInputPurpose` when that is null), cut at the end of its first
@@ -252,13 +252,13 @@ No run was opened; nothing to pause and nothing to observe. Stop. Next firing: "
 `start_run` with `forcePastPrerequisites: true`, which is the person's word; anything else →
 `mentat-advance`'s next row.
 
-**A build row while the build is held** — subject the plan row (`RoadmapItems`). Title: `Run {slug}:
-the build is held`. Body:
-> {the refusal sentence, verbatim} Two ways forward: run what the build check names and check the
-> gates again, or force the start, which the run records as started while the build was held. Reply
-> "force the start" or say what to run first.
+**A row past a closed gate** — subject the plan row (`RoadmapItems`). Title: `Run {slug}: the {name}
+gate is closed`, or `… waits for you to open it` when it passed. Body:
+> {the refusal sentence, verbatim} Two ways forward: finish what the {name} gate waits for, which you
+> read and open here: {the gate's `webUrl`} — or force the start, which the run records as started
+> while its gate was closed. Reply "force the start" or say what to do first.
 
-No run was opened. Next firing: "force the start" → `start_run` with `forcePastTheBuildCheck: true`,
+No run was opened. Next firing: "force the start" → `start_run` with `forcePastTheGate: true`,
 the person's word; anything else → `mentat-advance`'s next action.
 
 ## The agent already holds a run
@@ -288,7 +288,7 @@ run them, each one of that list; the server puts them on the plan right after th
 - **Mid-way**, on the checkpoint of the step whose instructions send the project back, and then go on
   with the steps: what comes after is still this run's work.
 - **At the end**, on `end_run`: an `Invalidated` verdict that names none goes back to the first on
-  the list; an `Experiment` run names the ones its "if not" sentence gives for what the run found; a
+  the list; a `Hypotheses` run names the ones its "if not" sentence gives for what the run found; a
   `Validated` run names none — "A validated run sends the project back nowhere."
 - One the list does not hold is refused: "customer-profile goes back only to beachhead-selection,
   end-user-profile or beachhead-tam; persona is not one of them." Send one the list holds, or none.
@@ -300,8 +300,8 @@ the founder's answers, by step; written (codes, grouped by block and, inside a s
 proposition, by owner); hypotheses (codes, with the concern and the scores with their reasons when
 they were scored) and the test orders still waiting; experiments designed (codes, the hypotheses each
 tests, the goal each serves); the goals sent to review, by code, and what was proposed for each; the
-verdict; the rows the project goes back to, in order, with their positions; the build check line when
-it became due; the blockers, each in one line, then the question whether any is worth an insight.
+verdict; the rows the project goes back to, in order, with their positions; that a gate is due to be checked, when
+it became so; the blockers, each in one line, then the question whether any is worth an insight.
 
 The tier names, the row statuses, the verdict rule per level and two worked runs are in
 `mentat-canvas`'s `reference/roadmap-and-runs.md`; they are not repeated here.
