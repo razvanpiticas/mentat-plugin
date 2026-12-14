@@ -127,6 +127,15 @@ walk on row by row until the question feels covered: the answer names the hops i
 By meaning first, then `get_neighbours` on each row found, at most the `limit` rows. The answer is
 grouped by the row found, each with what hangs on it.
 
+## The site's own articles
+
+A question about how Mentat itself works — what a gate is, how to connect an agent, what a word of
+the method means — is answered from what mentat.business publishes, not from a project's canvas.
+`search_articles(query, kind, limit)` finds the published blog posts and wiki pages about it, by their
+words and their meaning together; `read_article(articleId)` reads one whole, in parts when it is long.
+Give the person each article's `publicUrl`. Drafts are never found, and an empty answer means nothing
+published says it: say so rather than answering from memory.
+
 ## The answer
 
 Always in this shape, whoever asked:

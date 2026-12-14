@@ -5,7 +5,7 @@ file carries what the schema cannot say: which permission each tool demands, whe
 anything, and which take and answer a canvas version. How to use them well is the `mentat-canvas`
 skill's job.
 
-Two hundred tools: forty-eight reads and one hundred and fifty-two writes.
+Two hundred and two tools: fifty reads and one hundred and fifty-two writes.
 
 ## Reads — `mcp:tools.read`
 
@@ -59,6 +59,8 @@ Two hundred tools: forty-eight reads and one hundred and fifty-two writes.
 | `search` | BusinessIntelligence | The rows of a project that are about something, found by embedding the question once; each row with the passage that matched quoted and a similarity from 0 to 1. Spends one embedding against the organisation's allowance |
 | `get_neighbours` | BusinessIntelligence | Everything one hop from one row, by its code: the structural edges and every accepted link, each with its word, its direction and its confidence |
 | `run_analytical_query` | BusinessIntelligence | The rows one read-only query you write answers over the project's property graph, with the query echoed |
+| `search_articles` | Articles | The published blog posts and wiki pages of mentat.business about something, found by their words and their meaning together, best first: each with its id, title, kind, the passage that matched under its heading, and its public address (`publicUrl`, the link to give the person); `mode` says whether meaning took part. Never a draft. Not a project's canvas, which `search` covers |
+| `read_article` | Articles | One published blog post or wiki page whole, by the id `search_articles` answered: title, kind, description, updated date, public address and its text as markdown, in parts of whole paragraphs when long (`part` of `partCount`). A draft is not found |
 
 ## Writes — `mcp:tools.write`
 
@@ -248,7 +250,9 @@ screen per tenant. They gate whether a tool may be *called*.
 
 ## The second enforcement point
 
-Every tool but `server_info` reaches BusinessIntelligence, which enforces **its own** permissions on
+`search_articles` and `read_article` reach Kyiaku's Articles service, which reads mentat.business's
+published text for any signed-in account and needs no permission beyond `mcp:tools.read`. Every other
+tool but `server_info` reaches BusinessIntelligence, which enforces **its own** permissions on
 the forwarded token when the call arrives: `business-intelligence:portfolios.read`,
 `projects.read`/`projects.manage`, `canvas.read`/`canvas.write`, `definitions.read`,
 `work.read`/`work.write`/`work.approve`, `activity.read`. So a caller needs both, and being refused by

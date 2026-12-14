@@ -199,7 +199,9 @@ Every call is also tenant-scoped from the caller's token. A caller who belongs t
 
 ## The tools
 
-Two hundred tools, all over BusinessIntelligence: forty-eight reads (portfolios,
+Two hundred and two tools. Two read what mentat.business publishes, through Kyiaku's Articles service:
+a search of its blog and wiki, and one article whole, for a question about how Mentat itself works
+(the `mentat-search` skill uses them). The rest are over BusinessIntelligence: forty-eight reads (portfolios,
 projects, where a project stands, the canvas, one block by code, one entry whole, one customer segment, one value
 proposition by its sections, our product and its features, one competitor's record, the idea, one hypothesis, one experiment, the method cards, one procedure of the method
 catalogue, a project's plan, its runs, its agents, routines and goals, its learnings, its board, its

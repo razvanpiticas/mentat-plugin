@@ -2,7 +2,7 @@
 name: "mentat-search"
 description: "Finds what nobody knows the code of on a project's canvas, and says how it found it. Three instruments and one rule — exact reads when the code or the block is known, search by meaning through the embeddings when only the subject is known or a duplicate is being checked, the graph when a row is known and what hangs on it is wanted, a shaped walk for a question with more than one hop. Use when a skill or a person asks what the canvas knows about something, whether a hypothesis like this already exists, what a row is tied to, or a question with a shape such as which open questions block a hypothesis a high risk depends on. Reads only; every answer names its instrument and quotes the query it ran."
 argument-hint: "<project> <the question>"
-allowed-tools: "ReadMcpResourceTool, mcp__plugin_mentat_mentat__search, mcp__plugin_mentat_mentat__get_neighbours, mcp__plugin_mentat_mentat__run_analytical_query, mcp__plugin_mentat_mentat__get_block, mcp__plugin_mentat_mentat__get_customer_segment, mcp__plugin_mentat_mentat__get_value_proposition, mcp__plugin_mentat_mentat__get_product, mcp__plugin_mentat_mentat__get_canvas, mcp__plugin_mentat_mentat__get_hypothesis, mcp__plugin_mentat_mentat__get_experiment, mcp__plugin_mentat_mentat__get_run, mcp__plugin_mentat_mentat__get_project, mcp__plugin_mentat_mentat__list_projects, mcp__plugin_mentat_mentat__list_portfolios, mcp__plugin_mentat_mentat__list_untyped_links"
+allowed-tools: "ReadMcpResourceTool, mcp__plugin_mentat_mentat__search, mcp__plugin_mentat_mentat__get_neighbours, mcp__plugin_mentat_mentat__run_analytical_query, mcp__plugin_mentat_mentat__get_block, mcp__plugin_mentat_mentat__get_customer_segment, mcp__plugin_mentat_mentat__get_value_proposition, mcp__plugin_mentat_mentat__get_product, mcp__plugin_mentat_mentat__get_canvas, mcp__plugin_mentat_mentat__get_hypothesis, mcp__plugin_mentat_mentat__get_experiment, mcp__plugin_mentat_mentat__get_run, mcp__plugin_mentat_mentat__get_project, mcp__plugin_mentat_mentat__list_projects, mcp__plugin_mentat_mentat__list_portfolios, mcp__plugin_mentat_mentat__list_untyped_links, mcp__plugin_mentat_mentat__search_articles, mcp__plugin_mentat_mentat__read_article"
 ---
 
 # Mentat search
@@ -132,6 +132,15 @@ walk on row by row until the question feels covered: the answer names the hops i
 
 By meaning first, then `get_neighbours` on each row found, at most the `limit` rows. The answer is
 grouped by the row found, each with what hangs on it.
+
+## The site's own articles
+
+A question about how Mentat itself works — what a gate is, how to connect an agent, what a word of
+the method means — is answered from what mentat.business publishes, not from a project's canvas.
+`search_articles(query, kind, limit)` finds the published blog posts and wiki pages about it, by their
+words and their meaning together; `read_article(articleId)` reads one whole, in parts when it is long.
+Give the person each article's `publicUrl`. Drafts are never found, and an empty answer means nothing
+published says it: say so rather than answering from memory.
 
 ## The answer
 
