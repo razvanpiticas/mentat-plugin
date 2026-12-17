@@ -193,14 +193,15 @@ product. A session where reads succeed and writes answer 403 is a role problem, 
 problem — and re-authenticating does not fix it, because the token has to be minted again *after*
 the role is granted.
 
-Every call is also tenant-scoped from the caller's token. A caller who belongs to no tenant gets
-403 on everything, which is correct rather than broken.
+Project calls use the organisation selected in your token. World findings are shared across
+organisations and require current membership. Keep private project details out of world searches.
 
 ## The tools
 
-Two hundred and two tools. Two read what mentat.business publishes, through Kyiaku's Articles service:
-a search of its blog and wiki, and one article whole, for a question about how Mentat itself works
-(the `mentat-search` skill uses them). The rest are over BusinessIntelligence: forty-eight reads (portfolios,
+The member catalogue has 208 tools. Six read published world findings and their evidence.
+Two read the blog and wiki at mentat.business through Kyiaku's Articles service
+(the `mentat-search` skill uses them). One reports your tool inventory.
+BusinessIntelligence provides forty-seven reads (portfolios,
 projects, where a project stands, the canvas, one block by code, one entry whole, one customer segment, one value
 proposition by its sections, our product and its features, one competitor's record, the idea, one hypothesis, one experiment, the method cards, one procedure of the method
 catalogue, a project's plan, its runs, its agents, routines and goals, its learnings, its board, its

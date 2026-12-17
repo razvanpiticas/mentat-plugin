@@ -5,13 +5,19 @@ file carries what the schema cannot say: which permission each tool demands, whe
 anything, and which take and answer a canvas version. How to use them well is the `mentat-canvas`
 skill's job.
 
-Two hundred and two tools: fifty reads and one hundred and fifty-two writes.
+The member catalogue has 208 tools, with 56 reads and 152 writes.
 
 ## Reads — `mcp:tools.read`
 
 | Tool | Reaches | Answers |
 | --- | --- | --- |
-| `server_info` | Nothing. Answers from the process | Deployment name, route, the tool list |
+| `server_info` | MCP and current write access when applicable | Deployment name, route and tools available to this caller |
+| `search_world` | OpportunityScanner | Public topics, leads and changes by meaning, with sources and links to openings |
+| `get_world_change` | OpportunityScanner | The before and now, affected parties, evidence, timing, openings and assessment |
+| `list_world_openings` | OpportunityScanner | Current openings by offering form, with buyers, timing, evidence and links to the changes |
+| `get_world_news` | OpportunityScanner | Published stories by field, with trends, references and related changes |
+| `list_world_forces` | OpportunityScanner | Findings by environment area and kind, with direction, movement and sources |
+| `get_world_word` | OpportunityScanner | The current public meaning of a word in a named list |
 | `list_portfolios` | BusinessIntelligence | One page of the caller's portfolios, `pageNumber` for the next |
 | `list_projects` | BusinessIntelligence | One page of a portfolio's projects |
 | `get_project` | BusinessIntelligence | The project and its overview, with the canvas version: among it the running experiments, each with the codes of the hypotheses it tests, and the gate a person opens next in short (`gateAhead`: the gate, where it stands, whether it is due and the rows left before it; whether it would pass, and how many things it is short of; null once every gate a person opens is open). Its description is the idea as last stated, or the founder's own words before the idea is stated |
@@ -251,8 +257,14 @@ screen per tenant. They gate whether a tool may be *called*.
 ## The second enforcement point
 
 `search_articles` and `read_article` reach Kyiaku's Articles service, which reads mentat.business's
-published text for any signed-in account and needs no permission beyond `mcp:tools.read`. Every other
-tool but `server_info` reaches BusinessIntelligence, which enforces **its own** permissions on
+published text for any signed-in account and needs no permission beyond `mcp:tools.read`.
+OpportunityScanner checks membership and current visibility on every read. Keep confidential project
+details out of these queries. Start with small pages. When a result has a `continuation`, read all
+parts in order with the same arguments and digest. Join the text exactly, verify the UTF-8 SHA-256,
+then parse the complete JSON. A changed digest means you must start the read again. An unavailable
+search leaves the question open.
+
+The other tools except `server_info` reach BusinessIntelligence, which enforces **its own** permissions on
 the forwarded token when the call arrives: `business-intelligence:portfolios.read`,
 `projects.read`/`projects.manage`, `canvas.read`/`canvas.write`, `definitions.read`,
 `work.read`/`work.write`/`work.approve`, `activity.read`. So a caller needs both, and being refused by
