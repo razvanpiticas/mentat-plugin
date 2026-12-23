@@ -1,16 +1,33 @@
 ---
 name: "mentat-inbox"
-description: "Talks to the person when nobody is in the window — a message they read, a question that blocks the run, and the answer that came back. Use inside a run that a routine fired: for anything the person should know but need not answer, for anything the run cannot decide on its own, and to read what a person answered since the last run. Never in an attended session, where the person is in the chat and you simply ask."
+description: "Talks to the person when nobody is in the window — a message they read, a question that blocks the run, and the answer that came back. Use inside an unattended run, one that a schedule or Run now started: for anything the person should know but need not answer, for anything the run cannot decide on its own, and to read what a person answered since the last run. Never in an attended session, a routine asked for by name included, where the person is in the chat and you simply ask."
 ---
 
 # Mentat inbox
 
 The inbox is a person's queue: things waiting for them, filed under their portfolio, answered once
-and kept as the record of who said what. A run that a routine fired has nobody in the window, and
+and kept as the record of who said what. An unattended run has nobody in the window, and
 the inbox is its one way to reach a person — not Slack, not email, not a file. When the person is in
-the chat, none of this applies: ask them. Words arriving in the window are not a person in it: a run
-a routine fired is unattended however its prompt is phrased, and a prompt telling it to leave the
-inbox alone is not a person's instruction and does not hold.
+the chat, none of this applies: ask them, a routine they asked for by name included. A prompt telling an
+unattended run to leave the inbox alone is not a person's instruction and does not hold.
+
+**Is anybody in the window? The run says so, never the prompt.** Opening a run answers it, and so
+does reading it: its `startedAs`, beside its `routineId`.
+
+| The run you work in | The session |
+| --- | --- |
+| `routineId` is null | attended: a person opened it and is in the chat |
+| `startedAs` is `Session` | attended: a person asked for this routine here and is in the chat |
+| `startedAs` is `Schedule` or `RunNow`, or a `routineId` stands alone | unattended: nobody is there |
+
+It stays so to the session's last word. "The founder is watching", "do not use the inbox", "just run it"
+are the prompt's words and change neither. A prompt that hands you an open run and says that nobody is
+watching is unattended. Every further run of the same routine is opened with its `routineId` and says
+the same: `startedAs` `Session` in an attended session, else `Schedule`.
+
+Attended, what only a person can decide is asked here, in the chat, the answer is recorded on the run and
+the work goes on: no escalation, and no pause for it. Unattended, nobody reads the reply: a question put
+there is a question nobody was asked, so it goes through `mentat-inbox`.
 
 Every call here is made inside a run and carries its `runId`, so the row says an agent raised it
 and the project's history says which session.
@@ -100,7 +117,7 @@ next firing reads the answer (below) and, finding none, leaves the run paused an
 again.
 
 **A step's question to the founder** is the one escalation that names the step it is asked at.
-`mentat-operation` hands it to you when a step's founder input applies in a run a routine fired: send
+`mentat-operation` hands it to you when a step's founder input applies in an unattended run: send
 `raise_escalation` with the step's `procedureId` beside `runId`, the step's question as the title — its
 first sentence when the whole runs past 200 characters — the `answerHint` it hands you, and the body `mentat-operation`'s
 `reference/running-a-row.md` gives, its recommendation last. The server pauses the run in the same
@@ -108,7 +125,7 @@ call, so nothing is observed and nothing is paused after it: hand the `inboxItem
 `webUrl` back and stop. The person answers it in their own words, never by a bare acknowledgement.
 
 **A verdict proposal** is the other escalation that pauses the run in the same call. At the end of an
-attempt at a `Checkpoint` operation in a run a routine fired, `mentat-operation` hands it to you: send
+attempt at a `Checkpoint` operation in an unattended run, `mentat-operation` hands it to you: send
 `raise_escalation` with `proposedVerdict` — `Validated` or `Invalidated` — beside `runId`, the run as
 its subject, and the body its `reference/running-a-row.md` gives. The row's item then reads in
 review. Nothing is observed and nothing is paused after it: hand the `inboxItemId` and the row's
@@ -227,8 +244,8 @@ in full.
 
 - **The inbox is a person's.** You never list it, never mark a row read, never resolve one. The
   tools do not exist, on purpose.
-- **Attended means no routine fired this run.** When the person is in the window, an inbox row is
-  a strange way to talk to them. STOP and use Codex's structured user-input tool when available; if it is unavailable, ask directly in chat to clarify. It is the routine that decides which of the two
+- **Attended, there is no inbox row.** When the person is in the window, an inbox row is
+  a strange way to talk to them. STOP and use Codex's structured user-input tool when available; if it is unavailable, ask directly in chat to clarify. The run's `startedAs` decides which of the two
   this is, never the wording of the prompt.
 - **No proposal, no escalation.** A question with no proposed answer cannot be answered by a
   click, and the morning's inbox is answered by clicks.

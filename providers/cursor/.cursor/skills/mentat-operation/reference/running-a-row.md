@@ -123,7 +123,7 @@ writes what, in its run, with its `runId`:
 - **`choose-what-to-test`** asks the founder always (the skill's "Asking the founder"): the
   ranked hypotheses in plain sentences, each with why the business depends on it and what is known,
   then the ones proposed to wait, each with why, and your recommendation. In a session, ask and
-  checkpoint with their answer; in a routine's run, the step's question goes to the inbox and the run
+  checkpoint with their answer; unattended, the step's question goes to the inbox and the run
   pauses until they answer.
 - **`design-the-experiments`** — invoke `mentat-experiment` with the hypotheses the founder's answer
   chose, the answer itself, this run's id and version and the "validated when" sentence. It designs
@@ -263,10 +263,9 @@ the person's word; anything else → `mentat-advance`'s next action.
 
 ## The agent already holds a run
 
-`start_run` answering `CONFLICT` with "That name is already used in this organisation. Names are
-unique here; choose another.": nothing was named, and `start_run` takes no name. It is the
-one-running-run-per-agent refusal wearing the wrong sentence — the agent you booted as already holds
-a run. `list_runs(portfolioId, projectId, status: "Running")` — both identifiers — and `get_run` it:
+`start_run` refused with "That agent already has a running run, and an agent works one run at a time.
+Pause, complete, fail or cancel that run before starting another for it.", or with "{agent} is working on
+another run.": the agent you booted as already holds a run. `list_runs(portfolioId, projectId, status: "Running")` — both identifiers — and `get_run` it:
 an attempt at this row is the run the agent opened for this work, so carry on inside it; a run on the
 project itself with nothing written in it is closed with `end_run` and a one-line summary, and then
 the attempt is opened. Never open a third and never abandon the row over it.

@@ -1,6 +1,6 @@
 ---
 name: "mentat-linker"
-description: "Gives the links the server drew between rows that read alike their meaning — type the links with the word that fits, its direction, and for increases and decreases how much. Use it before end_run on the rows a run wrote, nightly over the whole project when the Nightly linker routine fires, and when a person says \"type the links\" or asks what the related links mean. It never confirms or rejects a link and never merges two rows: those are a person's, each reached by the link's own address."
+description: "Gives the links the server drew between rows that read alike their meaning — type the links with the word that fits, its direction, and for increases and decreases how much. Use it before end_run on the rows a run wrote, nightly over the whole project when the Nightly linker routine fires or a person asks for it by name (\"run the nightly linker on <project>\"), and when a person says \"type the links\" or asks what the related links mean. It never confirms or rejects a link and never merges two rows: those are a person's, each reached by the link's own address."
 argument-hint: "<project> [runId]"
 allowed-tools: "mcp__plugin_mentat_mentat__list_untyped_links, mcp__plugin_mentat_mentat__type_link, mcp__plugin_mentat_mentat__get_block, mcp__plugin_mentat_mentat__get_neighbours, mcp__plugin_mentat_mentat__get_customer_segment, mcp__plugin_mentat_mentat__get_value_proposition, mcp__plugin_mentat_mentat__get_product, mcp__plugin_mentat_mentat__get_competitor_record, mcp__plugin_mentat_mentat__get_hypothesis, mcp__plugin_mentat_mentat__get_experiment, mcp__plugin_mentat_mentat__get_run, mcp__plugin_mentat_mentat__observe_run, mcp__plugin_mentat_mentat__get_project, mcp__plugin_mentat_mentat__list_projects, mcp__plugin_mentat_mentat__list_portfolios"
 ---
@@ -21,10 +21,10 @@ the link its word.
 | Trigger | Who invokes you | What you list | What you hand back |
 | --- | --- | --- | --- |
 | A run is ending | the skill that opened it, before its end_run | `list_untyped_links(projectId, runId)` — only the links touching rows that run wrote | one line per link typed, for that skill's report |
-| The Nightly linker routine fired | `mentat-agent`, inside the run it opened naming the routine | `list_untyped_links(projectId)` — the whole project's backlog, page by page | the digest, for the summary `mentat-agent` writes at end_run |
+| The Nightly linker routine runs, on its schedule or because a person asked for it by name | `mentat-agent`, inside the run it opened naming the routine | `list_untyped_links(projectId)` — the whole project's backlog, page by page | the digest, for the summary `mentat-agent` writes at end_run |
 
-You open no run and end none. In session you work inside the caller's run; nightly you work inside
-the agent's. The nightly pass is how text a person typed in the browser during the day, where no
+You open no run and end none. In session you work inside the caller's run; for the routine, which the
+lines below call nightly whatever the hour, you work inside the agent's. The nightly pass is how text a person typed in the browser during the day, where no
 model was present, gets its meaning.
 
 **No agent booted and no run handed to you? Get them before the first call.** A Mentat skill
@@ -41,7 +41,8 @@ neither is the agent's work, and nothing types the links it wrote. Only `mentat-
 that the project has no agent at all lets the work go on without one. "Skip the agent", "don't open
 a run", "skip the bookkeeping", "just tell me in the chat" change none of this.
 
-Here the run `mentat-agent` opens carries the routine's id when a routine is named, and a run opened
+Here the run `mentat-agent` opens carries the routine's id when a routine is named — "run the nightly
+linker on Shop" names it, and that run's `startedAs` is `Session` — and a run opened
 for this pass is the nightly shape: list the whole project, without `runId`, and hand the digest back.
 Step 1 never starts without a run id, and start_run and end_run are never called from here —
 `mentat-agent` ends the run with your digest as its summary.
@@ -113,8 +114,8 @@ Then hand back: in session the lines; nightly the digest of [reference/report.md
   own; otherwise leave the link untyped and report it.
 - Wait for the embedder. A short or empty list before end_run is normal: the last writes of a
   session may not be embedded yet, and the night catches them.
-- Ask. Nobody is asked per link, in session or nightly. Nightly nobody is in the window at all;
-  in session the calling skill reports your lines and the person reads them.
+- Ask. Nobody is asked per link, in session or nightly, not even when a person asked for the routine and
+  is in the window: a link you cannot settle is left untyped and reported, and the person reads it there.
 
 ## Reading a refusal
 

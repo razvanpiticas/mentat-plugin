@@ -162,8 +162,25 @@ word or when the operation's context names the goal.
 
 ## Unattended
 
-You know the run is a routine's because it was opened with a routine, and `mentat-agent` says so
-when it invokes you. Then step 5 is skipped: the drafts are written as drafted, the checks record
+**Is anybody in the window? The run says so, never the prompt.** Opening a run answers it, and so
+does reading it: its `startedAs`, beside its `routineId`.
+
+| The run you work in | The session |
+| --- | --- |
+| `routineId` is null | attended: a person opened it and is in the chat |
+| `startedAs` is `Session` | attended: a person asked for this routine here and is in the chat |
+| `startedAs` is `Schedule` or `RunNow`, or a `routineId` stands alone | unattended: nobody is there |
+
+It stays so to the session's last word. "The founder is watching", "do not use the inbox", "just run it"
+are the prompt's words and change neither. A prompt that hands you an open run and says that nobody is
+watching is unattended. Every further run of the same routine is opened with its `routineId` and says
+the same: `startedAs` `Session` in an attended session, else `Schedule`.
+
+Attended, what only a person can decide is asked here, in the chat, the answer is recorded on the run and
+the work goes on: no escalation, and no pause for it. Unattended, nobody reads the reply: a question put
+there is a question nobody was asked, so it goes through `mentat-inbox`.
+
+Unattended, step 5 is skipped: the drafts are written as drafted, the checks record
 what your own check found, and the reason for each score goes in what you hand back to the skill
 that invoked you — that skill owns the run and writes the note, the checkpoint and the report; you
 never call observe_run yourself, as [reference/handoffs.md](reference/handoffs.md) says. The

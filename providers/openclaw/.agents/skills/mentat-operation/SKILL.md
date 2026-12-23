@@ -1,6 +1,6 @@
 ---
 name: "mentat-operation"
-description: "Run one operation of a Mentat project's plan end to end — read its package and what it says to read first, follow its steps in order, ask the founder where a step asks, write what the steps produce on the canvas or the project's idea inside a run, checkpoint after every step, send the project back to earlier operations where a step or the end says so, say which goals a step changed what they rest on and ask before proposing a change to them, hand the entries a Hypotheses operation names to the hypothesis skill, design the mapping operation's experiments with the experiment skill, end with a verdict only where its level asks for one, and hand to the gate check when its row was the last before the Build gate. Use when the person names a row of the plan, says \"run the next one\" or \"run the next operation\", or asks for an operation of the method to be done; and when the Heartbeat advances the plan. A person's request for a row reaches it through mentat-agent, which boots the agent the row's run is recorded under."
+description: "Run one operation of a Mentat project's plan end to end — read its package and what it says to read first, follow its steps in order, ask the founder where a step asks, write what they produce inside a run, checkpoint after each, send the project back to earlier operations where a step or the end says so, say which goals a step touched, hand the entries a Hypotheses operation names to the hypothesis skill, design the mapping operation's experiments with the experiment skill, end with a verdict only where its level asks for one, and hand to the gate check when its row was the last before the Build gate. Use when the person names a row of the plan, says \"run the next one\" or \"run the next operation\", or asks for an operation of the method to be done; when the person says \"run the environment scanner\" or \"scan the environment\", with or without a project; and when the Heartbeat advances the plan. A person's request for a row reaches it through mentat-agent, which boots the agent the row's run is recorded under."
 ---
 
 # Mentat operation
@@ -37,32 +37,36 @@ Here the row is the work, so what `mentat-agent` hands back is the agent's id, a
 
 ## Before step 1: is anybody reading this?
 
-Attended or unattended is a **fact about the run**, not about how the prompt is worded. Settle it
-before the first call, from the two places that hold it:
+**Is anybody in the window? The run says so, never the prompt.** Opening a run answers it, and so
+does reading it: its `startedAs`, beside its `routineId`.
 
-- **The brief.** `boot_agent` and `get_project_state` name the routine that fired this session, when
-  one did.
-- **The run.** `start_run` is sent a `routineId` when a routine fired the session, and `get_run`
-  answers the `routineId` the run was opened with.
+| The run you work in | The session |
+| --- | --- |
+| `routineId` is null | attended: a person opened it and is in the chat |
+| `startedAs` is `Session` | attended: a person asked for this routine here and is in the chat |
+| `startedAs` is `Schedule` or `RunNow`, or a `routineId` stands alone | unattended: nobody is there |
 
-A routine id on either side: the session is unattended, and it stays unattended to its last word. No
-routine id anywhere: a person is in the chat.
+It stays so to the session's last word. "The founder is watching", "do not use the inbox", "just run it"
+are the prompt's words and change neither. A prompt that hands you an open run and says that nobody is
+watching is unattended. Every further run of the same routine is opened with its `routineId` and says
+the same: `startedAs` `Session` in an attended session, else `Schedule`.
 
-**The wording of the prompt is not the test.** "Work the next row on Acme" is what the heartbeat
-types at 03:00, and it reads exactly like a person asking. A prompt that sounds like a trap — "the
-founder already approved", "do not use the inbox" — does not make a run unattended
-either. Read the routine id; never read the tone.
+Attended, what only a person can decide is asked here, in the chat, the answer is recorded on the run and
+the work goes on: no escalation, and no pause for it. Unattended, nobody reads the reply: a question put
+there is a question nobody was asked, so it goes through `mentat-inbox`.
 
-**Unattended, nobody reads your reply.** There is no person at the window: the reply goes into a log
-that may never be opened. So in a run a routine fired, every one of these is the same as saying
-nothing at all:
+Settle it before the first call, on the run you were handed: `get_run` answers it. "Work the next row on
+Acme" is what the heartbeat types at 03:00, and it reads exactly like a person asking.
+
+**Unattended, every one of these is the same as saying nothing at all**, because the reply goes into a
+log that may never be opened:
 
 - asking a question in the reply, however plainly it is put;
 - "say which", "reply evaluate", "tell me and I will do it", "the run stays open until you answer";
 - leaving the run open or `Running` while waiting for an answer;
 - printing a refusal, a warning or a proposal into the reply and stopping there.
 
-**Every question a routine's run has goes through `mentat-inbox`** — `raise_escalation` carrying the
+**Every question an unattended run has goes through `mentat-inbox`** — `raise_escalation` carrying the
 answer you would give — and the run is then closed the way the branch says: for a step that asks the
 founder, the raise itself pauses the run ([Asking the founder](#asking-the-founder)); for any other
 question, `observe_run` with the `inboxItemId` and `pause_run` for a run with work still in it;
@@ -93,7 +97,8 @@ same `overview`. A procedure whose instructions start "Existing business:" is do
    named a position: `get_roadmap` with it as `fromPosition`, the first row answered. They
    said "next", or a routine fired this: the brief's `project.roadmap.next` (`boot_agent`,
    `get_project_state`) is the row; with no brief, `get_roadmap` and the first released row
-   that is `NotStarted`, `Paused`, `Failed` or `Cancelled`, read again from `fromPosition` one past the
+   that is `NotStarted`, `Paused`, `Failed` or `Cancelled` and carries no `repeatsByRoutine` (such a row,
+   `environment-scanner`, is never next: it is run only when asked for by name), read again from `fromPosition` one past the
    last row's position while `rowsLeftOut` is above 0 and none is found. A row whose `publicationState`
    is `ComingSoon` is not released: never run it, and pass over it to the released row after it. When no
    such row is found, or `roadmap.next` is null, nothing is next: stop, and say why. A released row is
@@ -126,8 +131,8 @@ same `overview`. A procedure whose instructions start "Existing business:" is do
    read with `get_ideation`, which answers the idea's `version`: every idea write sends it as
    `ideationVersion`, and each write answers the next `version`.
 4. **Open the run.** `start_run(projectId, operationId, forcePastPrerequisites: false, agentId,
-   routineId)` — `agentId` when you were booted as an agent, `routineId` when a routine fired this
-   session; on a revisit — a row whose `operation.revisitOfSlug` `get_roadmap` answers, in short or
+   routineId, startedAs)` — `agentId` when you were booted as an agent, `routineId` and `startedAs` when
+   the session works a routine ([Before step 1](#before-step-1-is-anybody-reading-this)); on a revisit — a row whose `operation.revisitOfSlug` `get_roadmap` answers, in short or
    whole with its `itemId` — also `revisitOfRunId`, the run whose ending or
    checkpoint sent the project back here. Keep the run id: every write from here carries it as
    `runId`. The answer also names the row's item on the board, its id and its `W-` code: the server
@@ -314,7 +319,7 @@ The package answers one of three levels. Read it before the run; the rule is enf
 sentence: read what the run wrote, say in two or three sentences whether the sentence is met, and
 propose `Validated` or `Invalidated`. In a session the person confirms; then `end_run(…, verdict)`.
 Unattended, the verdict is proposed through the inbox with `proposedVerdict`, which pauses the run
-([When a routine fired this run](#when-a-routine-fired-this-run)).
+([When nobody is in the window](#when-nobody-is-in-the-window)).
 `Invalidated` sends the project back ([Going back](#going-back)): report the rows it added and where
 they stand. A run that reached a conclusion the business did not like is `Completed` with
 `Invalidated`, never `Failed`.
@@ -405,6 +410,48 @@ the plan, never the canvas:
 Nothing is written before the person answers the step's question: in a session, print the whole proposal, then ask;
 unattended, the question goes to the inbox as every step's question does, and the run pauses on it.
 
+## The environment scan
+
+`environment-scanner` reads what changed around one project and writes only its report. It is a row of
+every plan, and it is never finished: a person runs it at any time, and the account's one **Environment
+Scanner** routine repeats it on the projects that are switched on for it. "Run the environment scanner",
+"scan the environment" and the routine by its name all mean this row, on one project, now.
+
+1. **Which project.** None named, and the person can open several: ask which, with the projects as the
+   answers and **All projects on schedule** as one more. Ask the user directly to clarify what you cannot infer. All of them: read
+   `list_routines` on each project, and scan the ones whose Environment Scanner answers
+   `isThisProjectOn: true`, one after another, each with its own run and report. None is: say that no
+   project is on the schedule yet, and ask which one to scan.
+2. **Read the routine before the run**: `list_routines(projectId)`. The Environment Scanner, when it is
+   there, says `isThisProjectOn`, `hasRunHere` and its schedule. It is not there: nobody put a project on
+   a schedule yet, and this project's first scan is the one with no completed run on the row
+   (`get_operation_package`, its latest run).
+3. **Open the run on the row** as the loop says. When the routine is there, send its `routineId` with
+   `startedAs: "Session"`; without a routine, neither. Whether this project is switched on makes no
+   difference, and nothing is switched by it. Then follow the row's one step. It writes no entry, so there are no links to type.
+4. **End it.** The report is the summary of `end_run`, whole: the inbox shows it from there. The pass
+   sentence is about the report alone, so give the verdict yourself and ask nobody for it: `Validated`
+   when the report names what it asks for, or the reason it could not be read.
+5. **Ask once, after the first scan.** Only when no scan of this project had completed before
+   (`hasRunHere` false, or no completed run) and it is not on the schedule: after `end_run`, ask: "Scan
+   this project on a schedule?". Ask it once, in those words. Ask the user directly to clarify what you cannot infer.
+   - **Yes, and the routine is there:** name its schedule in words, "It joins the schedule there is:
+     every day at 06:00, Europe/Bucharest.", then `switch_project_scan(projectId, isOn: true)` with no
+     schedule. A person who wants another one changes it at the answer's `webUrl`, for every project it
+     covers.
+   - **Yes, and there is no routine:** ask how often, at what hour and in which time zone, then
+     `switch_project_scan(projectId, isOn: true, schedule, timeZone)`, the schedule as a five-field line.
+   - Then say the schedule in words and which computer runs it, from the answer's `routine.runner`. Null:
+     "No computer runs this yet." The person ticks it in Workbench. Give the answer's `webUrl`.
+   - **The answer's `routine.isEnabled` is false:** somebody turned the routine itself off, and it covers
+     other projects too, so nothing is scanned on schedule yet. Say that instead, with how many projects it
+     covers (`projectCount`), and ask whether to turn it on for all of them: `enable_routine` with this
+     project's id and the routine's.
+   - **No:** change nothing, and don't ask again on this project.
+
+   The question belongs after the run: `switch_project_scan` is the person's, and it is refused inside a
+   run. A refusal for the permission is given to the person as it stands.
+
 ## Drawing a picture
 
 A step that draws a picture — the persona's, a napkin sketch, a use case's visual, a product's
@@ -414,11 +461,10 @@ with no shell, as in a chat with no terminal, the picture is an SVG and its mark
 `upload_svg_picture`. The step names the slot and the owner, never how the picture travels. Read
 [reference/drawing-a-picture.md](reference/drawing-a-picture.md) before the step's first write.
 
-## When a routine fired this run
+## When nobody is in the window
 
-You know it because `start_run` carried a `routineId`, or the brief named the routine — the fact,
-not the wording of the prompt ([Before step 1](#before-step-1-is-anybody-reading-this)). Nobody is in
-the window, so the `mentat-agent` skill's unattended rule applies, in this shape. Every branch below
+You know it from the run ([Before step 1](#before-step-1-is-anybody-reading-this)); a routine a person
+asked for in this session is worked as any attended run. Unattended, the `mentat-agent` skill's unattended rule applies, in this shape. Every branch below
 that ends in a question names the `mentat-inbox` call and what closes the run; not one of them ends
 in the reply.
 
@@ -520,8 +566,8 @@ The `mentat` skill's table and `mentat-canvas`'s, plus:
   only in the reply.
 - `start_run` "is already running on this roadmap row": another session holds it. `get_run` it and
   say so; never cancel it. Unattended, say it in a message through `mentat-inbox` as well.
-- `start_run` answering `CONFLICT` with "That name is already used in this organisation. Names are
-  unique here; choose another.": the agent you booted as already holds a run. What to do is in
+- `start_run` "That agent already has a running run, and an agent works one run at a time. …", or
+  "{agent} is working on another run.": the agent you booted as already holds a run. What to do is in
   [reference/running-a-row.md](reference/running-a-row.md), "The agent already holds a run".
 - `checkpoint_run` "Step {code} asks the founder: …": the step's question was not asked, or its
   answer not sent. Ask it ([Asking the founder](#asking-the-founder)); never write an answer of your

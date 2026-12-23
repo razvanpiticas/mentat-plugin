@@ -22,7 +22,8 @@ Rules 4 and 8 each raise one ask, once: no mission is an ambition only the perso
 
 `get_roadmap` rows in `position` order, `isSkipped` rows excluded:
 
-- an **operation** row is outstanding when `operation.status` is `NotStarted`, `Paused`, `Failed` or `Cancelled` and it is released — its short row carries no `publicationState` — the server's own definition, the one `roadmap.next` uses;
+- an **operation** row is outstanding when `operation.status` is `NotStarted`, `Paused`, `Failed` or `Cancelled` and it is released — its short row carries no `publicationState` — and no routine repeats it — its short row carries no `repeatsByRoutine` — the server's own definition, the one `roadmap.next` uses;
+- an operation row with `operation.repeatsByRoutine` true, such as `environment-scanner`, is never outstanding, whatever its status, and never counts as the row running or as one left: its work is never done, its routine repeats it, and it is run only when the person asks for it by name. The search passes over it;
 - an operation row whose `operation.publicationState` is `ComingSoon` is never outstanding, and the search passes over it: a released row after it is outstanding like any other. When such a row holds the tier the project stands at, `roadmap.waitsForRelease` names it — beside a `roadmap.next` further down the plan, which is run (rule 6), or with none (rule 7a), whether the released rows are all done or one of them is still running. A `Draft` row, on a platform administrator's plan only, is passed over as if it were not there;
 - a **move** row is outstanding when `move.ideaStatus` is `Adopted` and either `move.workItemId` is null or the job it names (`get_work_item`) is not `InReview`, `Done` or `Cancelled`.
 

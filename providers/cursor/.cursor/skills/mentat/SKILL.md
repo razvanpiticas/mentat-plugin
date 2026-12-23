@@ -198,7 +198,7 @@ organisations and require current membership. Keep private project details out o
 
 ## The tools
 
-The member catalogue has 208 tools. Six read published world findings and their evidence.
+The member catalogue has 209 tools. Six read published world findings and their evidence.
 Two read the blog and wiki at mentat.business through Kyiaku's Articles service
 (the `mentat-search` skill uses them). One reports your tool inventory.
 BusinessIntelligence provides forty-seven reads (portfolios,

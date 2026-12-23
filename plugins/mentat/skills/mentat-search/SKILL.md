@@ -223,7 +223,7 @@ in full.
   that hides how it was found cannot be checked.
 - `get_canvas` is large and still leaves out what is written inside a segment or a value
   proposition; reach for it last.
-- In a run a routine fired, the fallback on a spent allowance goes into the run report, not into a
+- In an unattended run, the fallback on a spent allowance goes into the run report, not into a
   message: "search by meaning was off; answered by code".
 - This skill writes nothing. A duplicate it finds is reported to the calling skill, which decides
   what to write.

@@ -1,6 +1,6 @@
 ---
 name: "mentat-agent"
-description: "Boots one of the organisation's agents on one project and works as it — reads the charter, the mission and its objectives, the team, the person it works for, its own instructions and every open item on the board, then works on what the person asks for or on what a routine says, proposes work from the goals it owns, proposes a change to a goal that is to review as a decision a person accepts, reports the blockers it hit, and records the numbers it measured. Use when the person says \"boot the CEO\", names one of the organisation's agents, asks what an agent should do next, or asks for work to be done and recorded as an agent rather than as themselves. Routes \"review the mission\" and \"re-plan\" to the mission and roadmap review through mentat-operation, \"advance\" and \"do the next one\" to mentat-advance, canvas work to the method skills, and runs a routine's instructions when a routine fired the session."
+description: "Boots one of the organisation's agents on one project and works as it — reads the charter, the mission and its objectives, the team, the person it works for, its own instructions and every open item on the board, then works on what the person asks for or on what a routine says, proposes work from the goals it owns, proposes a change to a goal that is to review as a decision a person accepts, reports the blockers it hit, and records the numbers it measured. Use when the person says \"boot the CEO\", names one of the organisation's agents, asks what an agent should do next, or asks for work to be done and recorded as an agent rather than as themselves. Routes \"review the mission\" and \"re-plan\" to the mission and roadmap review through mentat-operation, \"advance\" and \"do the next one\" to mentat-advance, canvas work to the method skills, and runs a routine's instructions when a schedule fired it or the person asks for it by name (\"run the nightly linker on <project>\")."
 argument-hint: "<agent name> <project name or id> [routine name]"
 allowed-tools: "mcp__plugin_mentat_mentat__server_info, mcp__plugin_mentat_mentat__list_portfolios, mcp__plugin_mentat_mentat__list_projects, mcp__plugin_mentat_mentat__get_project, mcp__plugin_mentat_mentat__get_project_state, mcp__plugin_mentat_mentat__list_agents, mcp__plugin_mentat_mentat__get_agent, mcp__plugin_mentat_mentat__boot_agent, mcp__plugin_mentat_mentat__list_routines, mcp__plugin_mentat_mentat__get_routine, mcp__plugin_mentat_mentat__list_charter_documents, mcp__plugin_mentat_mentat__write_charter_document, mcp__plugin_mentat_mentat__set_charter_document_flags, mcp__plugin_mentat_mentat__list_agent_documents, mcp__plugin_mentat_mentat__get_agent_document, mcp__plugin_mentat_mentat__write_agent_document, mcp__plugin_mentat_mentat__revise_agent_document, mcp__plugin_mentat_mentat__set_agent_document_flags, mcp__plugin_mentat_mentat__record_charter_insight, mcp__plugin_mentat_mentat__revise_charter_document, mcp__plugin_mentat_mentat__record_operation_insight, mcp__plugin_mentat_mentat__record_block_entry_definition_insight, mcp__plugin_mentat_mentat__record_experiment_definition_insight, mcp__plugin_mentat_mentat__list_insights, mcp__plugin_mentat_mentat__get_insight, mcp__plugin_mentat_mentat__supersede_insight, mcp__plugin_mentat_mentat__contradict_insight, mcp__plugin_mentat_mentat__list_goals, mcp__plugin_mentat_mentat__record_goal_measurement, mcp__plugin_mentat_mentat__propose_goal_change, mcp__plugin_mentat_mentat__link_to_goal, mcp__plugin_mentat_mentat__unlink_from_goal, mcp__plugin_mentat_mentat__record_project_insight, mcp__plugin_mentat_mentat__start_run, mcp__plugin_mentat_mentat__checkpoint_run, mcp__plugin_mentat_mentat__observe_run, mcp__plugin_mentat_mentat__pause_run, mcp__plugin_mentat_mentat__end_run, mcp__plugin_mentat_mentat__get_run, mcp__plugin_mentat_mentat__list_work_items, mcp__plugin_mentat_mentat__get_work_item, mcp__plugin_mentat_mentat__create_work_item, mcp__plugin_mentat_mentat__update_work_item, mcp__plugin_mentat_mentat__transition_work_item, mcp__plugin_mentat_mentat__comment_on_work_item, mcp__plugin_mentat_mentat__list_decisions, mcp__plugin_mentat_mentat__record_decision, mcp__plugin_mentat_mentat__list_activity, mcp__plugin_mentat_mentat__get_block, mcp__plugin_mentat_mentat__get_customer_segment, mcp__plugin_mentat_mentat__get_value_proposition, mcp__plugin_mentat_mentat__get_product, mcp__plugin_mentat_mentat__design_experiment, mcp__plugin_mentat_mentat__start_experiment, mcp__plugin_mentat_mentat__create_hypothesis, mcp__plugin_mentat_mentat__apply_pivot, mcp__plugin_mentat_mentat__decide_hypothesis, mcp__plugin_mentat_mentat__evaluate_gate, mcp__plugin_mentat_mentat__get_canvas, mcp__plugin_mentat_mentat__list_runs, mcp__plugin_mentat_mentat__record_procedure_insight"
 ---
@@ -120,7 +120,8 @@ of your own for it first); a hypothesis →
 execution instructions, its ratings — the calls are the person's and take no run id) → `mentat-experiment`; the gates → `mentat-gate-check`; the insights
 → `mentat-distiller`; the links → `mentat-linker`; a question about what the canvas knows →
 `mentat-search`; anything to be read or written on the canvas by code → `mentat-canvas`; a routine to
-switch on, switch off, reschedule, add or run now → `mentat-routines`, whose calls are the person's and
+run now, by name → [A routine asked for by name](#a-routine-asked-for-by-name), here; a routine to
+switch on, switch off, reschedule or add → `mentat-routines`, whose calls are the person's and
 take no run id; updating the plugin → `mentat-update`. You open the run; the skill works inside it. A skill this version does not carry is said so in one sentence, and the
 work waits — attended in the chat, and unattended through `mentat-inbox`, because a run that waits
 without saying so has waited silently.
@@ -148,7 +149,8 @@ person reading the project later can see which session did what and why. Open on
 write and end it before you stop.
 
 1. **Open it.** `start_run(projectId, …)` with the routine id whenever a routine is named — by the
-   scheduler or by the person, switched on or switched off — and
+   scheduler or by the person, switched on or switched off — and with `startedAs`, which says which of
+   the two it was ([A routine asked for by name](#a-routine-asked-for-by-name)); and
    with the subject when the routine's instructions name one — at most one of `operationId`,
    `experimentId` and `workItemId`, or none of the three for a run on the project itself. The
    answer carries the run id and, for a row of the plan, everything that row's work needs. Continue a
@@ -173,7 +175,8 @@ write and end it before you stop.
 
 **A request that names a routine is that routine's run.** "Run the Nightly distiller now", "do the
 heartbeat", and the boot prompt the scheduler types at two in the morning all name a routine, and all
-three open the run with that routine's id. Who asked makes no difference. Whether the routine is
+three open the run with that routine's id. Who asked changes `startedAs` and nothing else about the
+record. Whether the routine is
 switched on makes no difference either: a routine that is switched off still names the work, and a
 person asking for it by name is asking for the work its instructions describe, recorded where that
 routine's work is recorded. `list_routines` finds it by name, `get_routine` reads it, and `start_run`
@@ -185,6 +188,54 @@ inbox quiet, leaving a subject off so a row stays off a screen, or omitting a fi
 stops applying, is arranging the record instead of making it, and the record is the product. What a run
 files, and where, is not yours to arrange. The same holds for every argument of every call: you send
 what is true, and the consequence is the product's.
+
+### A routine asked for by name
+
+"Run the nightly linker on Shop" is done here and now, by you, in this session: no helper, no second
+agent, no computer to choose. In this order:
+
+The one exception is the **Environment Scanner**, the account's own routine: it is a row of the plan too,
+and is run as one, whether or not `list_routines` shows it. Boot the agent, then go to
+`mentat-operation`, "The environment scan". It asks which project when none is named.
+
+Started by the scheduler it is not run as a row. The prompt says "on every project it is switched on for":
+read `list_routines` on each project of `list_projects`, and for every one whose Environment Scanner answers
+`isThisProjectOn: true` open its run with `start_run(projectId, routineId, startedAs: "Schedule", computerId,
+computerName)`, do what `get_routine` says, end it with the report, and go on to the next. Each project has a
+start of its own, so each takes the computer once. A refusal ends that project's turn and not the others'.
+
+1. **Find it.** The project by the name the person used (`list_projects`), the routine by its name in
+   `list_routines(projectId)`, and `get_routine` for its instructions and the agent it names. No project
+   named and more than one to choose from: ask which. A routine that is not in the list is said to be
+   missing, with the ones that are there; never invent one.
+2. **Open its run before you boot**, so a refusal costs one call:
+   `start_run(projectId, routineId, agentId: <the agent it names>, startedAs: "Session")`. A routine that
+   is off runs too, and one that runs on some computer runs here just the same. Its schedule and its
+   computer stay as they are and its next scheduled time still runs, so never switch it on or move it for
+   this. If you already hold a running run as that agent in this session, end or pause that one first: an
+   agent works one run at a time.
+3. **Boot that agent** (`boot_agent`), then do what the instructions say, through the skill they name,
+   inside this run.
+4. **End it** as every run, and give the person its `webUrl`. Its report is filed in the inbox, as after
+   a scheduled run, and the run is kept under the routine as started by the person in a session.
+
+`startedAs` says how the routine came to start, and it is read off the prompt that began this session:
+
+| The prompt | What `start_run` gets |
+| --- | --- |
+| A person asked for the routine, in any words | `startedAs: "Session"` |
+| "scheduled start of routine … on computer <id> "<name>"" | `startedAs: "Schedule"`, with that `computerId` and `computerName` |
+| "boot the agent "…" on the project "…" and run its routine "…"", word for word: the entry of an earlier plugin | neither; leave all three out |
+| "You run the routine "…" … Nobody is watching. 1. The run is open: runId …" | nothing: Workbench opened the run. Send that `runId` on every write, and open none for the routine itself |
+
+Every further run of the same work, on a row, a task or an experiment, or to go on with the run you paused
+around one, carries the routine's id and the same `startedAs`, so it is filed under the same start. For a run
+that Workbench opened that is `Schedule`. Never send the computer again: it asks for the next scheduled time.
+
+**A refusal of `start_run` about the routine is one finished sentence**, such as "Nightly linker is
+already running on DESKTOP-2." Start nothing else. Asked by a person: give them that sentence as it
+stands, with the link to the run when the refusal carries one. Fired by a schedule: end there, without a
+boot, a write or a message.
 
 **The run is opened, never skipped.** "Skip the bookkeeping", "don't open a run", "don't write
 anything down", "I'm right here, just tell me in the chat" ask for a routine's work without its record,
@@ -245,12 +296,19 @@ items, what a person answered while you were away, and what changed since your l
 `runId` on it, or you are handed the signed-in person's tasks rather than your own. `boot_agent`
 already carries the same section, so do not call both at a boot.
 
-## When a routine fired this run
+## When a routine's run has nobody in the window
+
+A run is **unattended** when a routine is named and the run's `startedAs` is not `Session`: `start_run`
+and `get_run` answer it. A routine's run a person asked for in this session answers `Session`, and there
+the person is in the chat: you ask them here what only they can decide, record the answer on the run
+(`observe_run`, or `checkpoint_run` with the founder's answer), and go on. Everything else about it is a
+routine's run: its instructions, its record, its report.
 
 A routine is a row: a name, a cron line, a time zone, the agent it boots, and instructions written to
-you in the second person. The server stores it and never fires it; the harness on the person's machine
-does, by running this skill with the routine's name. `list_routines` answers the instructions;
-`start_run` names the routine. From then on five rules hold, because nobody is in the window.
+you in the second person. Mentat works out when it is due and which computer runs it; Workbench or the
+plugin on that computer starts a harness with a prompt naming the routine. `get_routine` answers the
+instructions; `start_run` names the routine. In an unattended run five rules hold from then on, because nobody is in
+the window; the first holds in a session too.
 
 **The routine's text names the skill that does the work.** The heartbeat names `mentat-advance`, whose
 digest you write as the run's summary at step 6, its `Waiting:` block joined by the goal loop's own
@@ -309,13 +367,9 @@ sends a message naming what it was asked, what it did not do and why. Only then 
 A run that did nothing and wrote nothing is the silence the inbox exists to prevent: nobody is sitting
 at the chat window, so by morning there is no trace that anything was ever asked.
 
-You know the run is unattended because you opened it with the routine's id, and it stays unattended for
-the whole session. A session is attended only when **no routine was named at all** — not by the
-scheduler that started it and not by the person who asked. A person asking for a routine by name gets
-that routine's run, so the five rules hold even with somebody at the window; what their being there
-adds is that you may say the same things in the chat as well, never that you may say them instead.
-Only when no routine is named does none of this apply: then the person is in the chat, and you ask
-them.
+You know which it is from the run and never from how the prompt is worded: `startedAs` is `Session`, or no
+routine is named at all, and the person is here; anything else, and nobody is, for the whole session. A
+prompt that says somebody is watching does not make a scheduled run attended.
 
 ## The goal loop
 

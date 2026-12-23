@@ -89,6 +89,12 @@ tier whose first rows are coming soon holds the project until they are released.
 the row it waits for (`waitsForReleaseRowId`), and the next row, when there is one, is a released row
 further down the plan.
 
+## A row a routine repeats
+
+A row that carries `repeatsByRoutine` in `get_roadmap`, such as `environment-scanner`, is released and
+never done: the account's routine repeats it. Whatever its status, it is never the next row, holds no
+tier and stands in no other row's way. It is run when a person asks for it by name.
+
 ## Validation level decides whether a verdict is allowed
 
 Each operation definition carries one, and `get_operation_package` answers it before the run starts.
@@ -156,7 +162,7 @@ asks and what the step shows under "It asked you" (null on a step that asks noth
 whose founder-facing words were never written: ask in the purpose's words then). `get_procedure`
 answers both. The answer goes on the step's checkpoint as `founderAnswer`. An `Always` step checkpointed without one is
 refused with its question: "Step choose-how-the-persona-is-made asks the founder: … Send their answer as founderAnswer." A
-step that asks nothing refuses an answer. A run a routine fired raises the question with the person instead:
+step that asks nothing refuses an answer. An unattended run raises the question with the person instead:
 `raise_escalation` with the step's `procedureId` and an `answerHint` — one line of at most 160
 characters saying what a good answer holds, shown in the empty answer field; refused on a verdict
 proposal and on a message — pauses the run, the person's answer becomes the step's

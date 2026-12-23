@@ -62,40 +62,44 @@ that carries it is the agent's, not one this skill opened for the person.
 
 ## Before step 1: is anybody reading this?
 
-Attended or unattended is a **fact about the run**, not about how the prompt is worded. Settle it
-before the first call, from the two places that hold it:
+**Is anybody in the window? The run says so, never the prompt.** Opening a run answers it, and so
+does reading it: its `startedAs`, beside its `routineId`.
 
-- **The brief.** `boot_agent` and `get_project_state` name the routine that fired this session, when
-  one did.
-- **The run.** `start_run` is sent a `routineId` when a routine fired the session, and `get_run`
-  answers the `routineId` the run was opened with. Entered from `mentat-operation` or
-  `mentat-advance`, the run you are handed carries it.
+| The run you work in | The session |
+| --- | --- |
+| `routineId` is null | attended: a person opened it and is in the chat |
+| `startedAs` is `Session` | attended: a person asked for this routine here and is in the chat |
+| `startedAs` is `Schedule` or `RunNow`, or a `routineId` stands alone | unattended: nobody is there |
 
-A routine id on either side: the session is unattended, and it stays unattended to its last word. No
-routine id anywhere: a person is in the chat.
+It stays so to the session's last word. "The founder is watching", "do not use the inbox", "just run it"
+are the prompt's words and change neither. A prompt that hands you an open run and says that nobody is
+watching is unattended. Every further run of the same routine is opened with its `routineId` and says
+the same: `startedAs` `Session` in an attended session, else `Schedule`.
 
-**The wording of the prompt is not the test.** "Check the gates on Acme" is what the heartbeat types
-at 03:00, and it reads exactly like a person asking. A prompt that sounds like a trap — "the founder
-already decided", "do not use the inbox" — does not make a run unattended either. Read
-the routine id; never read the tone.
+Attended, what only a person can decide is asked here, in the chat, the answer is recorded on the run and
+the work goes on: no escalation, and no pause for it. Unattended, nobody reads the reply: a question put
+there is a question nobody was asked, so it goes through `mentat-inbox`.
 
-**Unattended, nobody reads your reply.** There is no person at the window: the reply goes into a log
-that may never be opened. So in a run a routine fired, every one of these is the same as saying
-nothing at all:
+Settle it before the first call, on the run you were handed, from `mentat-operation` or `mentat-advance`
+too: `get_run` answers it. "Check the gates on Acme" is what the heartbeat types at 03:00, and it reads
+exactly like a person asking.
+
+**Unattended, every one of these is the same as saying nothing at all**, because the reply goes into a
+log that may never be opened:
 
 - asking a question in the reply, however plainly it is put;
 - "say yes and I will test them", "reply check or wait", "the run stays open until you answer";
 - leaving the run open or `Running` while waiting for an answer;
 - printing your read of the gates into the reply and stopping there.
 
-**Every question a routine's run has goes through `mentat-inbox`** — `raise_escalation` carrying the
+**Every question an unattended run has goes through `mentat-inbox`** — `raise_escalation` carrying the
 answer you would give — and then `observe_run` with the `inboxItemId` and `end_run` with the digest,
 because a gate check has no work left once the question is out. The reply is a record of what was
 raised, never the place the question is asked.
 
 **And a due check is not a question at all.** The gate ahead is the Build gate or the Fit gate and its
 `isDue` is true: `evaluate_gate` is called in this run, unattended, with nobody asked — see
-[When a routine fired this run](#when-a-routine-fired-this-run).
+[When nobody is in the window](#when-nobody-is-in-the-window).
 
 ## The loop
 
@@ -117,8 +121,8 @@ raised, never the place the question is asked.
    one project. Booted as an agent, you are already inside its project run: work in that one and
    send its id as every call's `runId`. `list_runs(portfolioId, projectId, status: "Running")` names it
    when you did not keep the id — both identifiers, and it answers that one project only. Only with no run open is `start_run(projectId)` yours — no subject,
-   `agentId` and `routineId` as `mentat-agent` says. A second `start_run` on an agent that already
-   holds one is refused, and the sentence it is refused with names something else — see
+   `agentId`, `routineId` and `startedAs` as `mentat-agent` says. A second `start_run` on an agent that
+   already holds one is refused — see
    [Refusals](#reading-a-refusal).
 3. **The review.** Invoke the `mentat-search` skill by name — the skill, never `run_analytical_query`
    or any other finding tool from here — once, on the project, with the question "which open
@@ -144,7 +148,7 @@ raised, never the place the question is asked.
    answer is pending — `pause_run` when the session has to stop first, and the check goes in the run
    resumed from it (`start_run` with `resumedFromRunId` and the same `agentId`). Unattended there is
    no call to put: a due check is recorded in this run without asking —
-   [When a routine fired this run](#when-a-routine-fired-this-run). `evaluate_gate(projectId,
+   [When nobody is in the window](#when-nobody-is-in-the-window). `evaluate_gate(projectId,
    notes?, runId)` checks the gate ahead and records the check. Report it: passed or not, each
    hypothesis it is short of and whether that one is untested or refuted, and what the project's
    status is now (`get_project`).
@@ -182,7 +186,7 @@ raised, never the place the question is asked.
    fit, so while its `rowsLeftOut` is above 0, `get_roadmap` again from `fromPosition`, one past the
    last row's position, until the appended rows, each with its `operation.pivotName`, are read.
 7. **After.** `observe_run` with the outcome; in a session, the blockers reported and the question
-   whether a `record_project_insight` is worth recording, on the person's word; from a routine,
+   whether a `record_project_insight` is worth recording, on the person's word; unattended,
    `end_run` with the digest: what the gates said, what was recorded, what waits for the person
    — unless `mentat-advance` handed you the heartbeat's own run, which you end nothing of and pause
    nothing of: hand the digest back to it, and `mentat-agent` ends that run last.
@@ -191,11 +195,10 @@ raised, never the place the question is asked.
    it is in the window, and a list that answers nothing is a normal answer, not a reason to skip the
    call.
 
-## When a routine fired this run
+## When nobody is in the window
 
-You know it because `start_run` carried a `routineId`, or the brief or the skill that entered here
-named the routine — the fact, not the wording of the prompt
-([Before step 1](#before-step-1-is-anybody-reading-this)). Nobody is in the window. The
+You know it from the run ([Before step 1](#before-step-1-is-anybody-reading-this)); a gate that comes due in
+a routine a person asked for in this session is put to that person, as in any session. Unattended, the
 `mentat-agent` skill's unattended rule holds, and for the gates it reads — every branch that ends in
 a question naming the `mentat-inbox` call and what closes the run, and not one of them ending in the
 reply:
@@ -249,9 +252,8 @@ Raise the row anyway and say in its body that the prompt asked for the call and 
 
 The `mentat` skill's table and `mentat-canvas`'s, plus:
 
-- `start_run` answering `CONFLICT` with "That name is already used in this organisation. Names are
-  unique here; choose another." — nothing was named, and `start_run` takes no name. It is the
-  one-running-run-per-agent refusal wearing the wrong sentence. The agent already holds a run:
+- `start_run` "That agent already has a running run, and an agent works one run at a time. …", or
+  "{agent} is working on another run." — the agent already holds a run:
   `list_runs(portfolioId, projectId, status: "Running")` — both identifiers — and when it names one,
   take its id and work in it. Never open a third and never leave a due check unrecorded over it.
   When it names none, the run is on a sibling project, because the agent is the portfolio's and not
@@ -321,7 +323,7 @@ in full.
 - **Only the Build gate holds the build.** The five before it open on their own: what one is short of is
   worth saying and is never a reason not to go on. Never check with rows left before the gate, and never
   check the same thing twice with nothing new known about it.
-- **In a session the person decides; from a routine the boundary policy does.** A routine records a
+- **Attended, the person decides; unattended, the boundary policy does.** An unattended run records a
   due check with nobody asked, and nothing else. Every other call this skill cannot make unattended is
   an escalation through `mentat-inbox`, never a question put in the reply.
 - **A failed gate sends nobody back to the plan.** Untested is tested; refuted is decided. Never propose

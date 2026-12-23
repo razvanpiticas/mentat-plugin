@@ -407,7 +407,7 @@ is short of and, on the Build gate, every hypothesis chosen to test, holding, re
 records nothing. `evaluate_gate` checks the Build gate or the Fit gate, once it is due, records the
 check for life, and moves the project as the outcome and the policy at that gate's
 boundary say; no tool opens a gate: a person does, at its `webUrl`. `apply_pivot` sends it back a tier and appends the rows the pivot revisits. The
-`mentat-gate-check` skill is what calls them: in a session on the person's word, from a routine on the
+`mentat-gate-check` skill is what calls them: in a session on the person's word, unattended on the
 rule that skill carries. From here, present what they answer and hand over; never check a gate or pivot
 on your own judgement.
 
@@ -429,7 +429,7 @@ cannot show it, nothing appears and the call goes through as sent.
 Your own ask stays. Propose the call in the chat and make it only on the person's word, as every rule
 here says: on a client without the dialog it is the only guard there is.
 
-**Approved ahead of the call.** In a run a routine fired nobody can confirm, so the call is proposed instead:
+**Approved ahead of the call.** In an unattended run nobody can confirm, so the call is proposed instead:
 `raise_escalation` with `proposedTool` and `proposedRequest`, through `mentat-inbox`. The person
 answers it Approve or Reject. `Approved` → make the call exactly as proposed, once, with
 `approvedInInboxItemId` set to the escalation's id; only `canvasVersion`, `roadmapVersion` and `runId`
@@ -462,8 +462,8 @@ the recovery says rather than resending.
   written. Open a new one with `start_run` and send the write again; do not resend it unchanged.
 - `CONFLICT` saying the person did not confirm — they declined Mentat's dialog, or it was closed
   without an answer. Nothing was changed. Do not resend it unchanged. With the person in the
-  conversation, ask them in the chat what they want and call again only on their word. In a run a
-  routine fired nobody is there to answer — every dialog closes unanswered — so raise one escalation
+  conversation, ask them in the chat what they want and call again only on their word. In an
+  unattended run nobody is there to answer — every dialog closes unanswered — so raise one escalation
   through the inbox (`mentat-inbox`) proposing the call (`proposedTool`, `proposedRequest`), then
   `pause_run`.
 - `CONFLICT` saying the escalation proposed a different call — the call carrying

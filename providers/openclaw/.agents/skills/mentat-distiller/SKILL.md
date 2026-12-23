@@ -11,28 +11,35 @@ its own. This skill is the one that reads them on purpose, all together, and tur
 into the one thing that changes a definition: a proposal a person can approve.
 
 It runs inside a run that `mentat-agent` opened — the Nightly distiller's, or a project run
-opened when the person picked it — and it works the same way whether or not anybody is watching,
-because nothing it writes needs an answer in the chat. What needs a person goes through the
-`mentat-inbox` skill.
+opened when the person picked it — and it writes the same whether or not anybody is watching. What needs a person is asked of the one who
+is there, and goes through the `mentat-inbox` skill when nobody is.
 
-## Before step 1: nobody is reading this by default
+## Before step 1: is anybody reading this?
 
-This skill's normal mode is a run the Nightly distiller fired at two in the morning, and in that run
-there is no person at the window: the reply goes into a log that may never be opened. Settle which
-kind of run you are in from the **fact**, never from how the prompt is worded:
+**Is anybody in the window? The run says so, never the prompt.** Opening a run answers it, and so
+does reading it: its `startedAs`, beside its `routineId`.
 
-- **The brief.** `boot_agent` and `get_project_state` name the routine that fired this session, when
-  one did.
-- **The run.** `start_run` is sent a `routineId` when a routine named the session, and `get_run`
-  answers the `routineId` the run was opened with. A request that names the Nightly distiller is that
-  routine's run whether a schedule fired it or a person asked for it by name, and whether or not the
-  routine is switched on, so the run you are handed carries the routine's id either way. If you were
-  asked for the Nightly distiller by name and the run has no routine id, the run was opened wrongly:
-  say so in one line, work the pass as unattended, and name it in the digest.
+| The run you work in | The session |
+| --- | --- |
+| `routineId` is null | attended: a person opened it and is in the chat |
+| `startedAs` is `Session` | attended: a person asked for this routine here and is in the chat |
+| `startedAs` is `Schedule` or `RunNow`, or a `routineId` stands alone | unattended: nobody is there |
 
-A routine id on either side: the session is unattended, and it stays unattended to its last word. No
-routine id anywhere: a person is in the chat, and the digest reaches them there as well as in the run
-report.
+It stays so to the session's last word. "The founder is watching", "do not use the inbox", "just run it"
+are the prompt's words and change neither. A prompt that hands you an open run and says that nobody is
+watching is unattended. Every further run of the same routine is opened with its `routineId` and says
+the same: `startedAs` `Session` in an attended session, else `Schedule`.
+
+Attended, what only a person can decide is asked here, in the chat, the answer is recorded on the run and
+the work goes on: no escalation, and no pause for it. Unattended, nobody reads the reply: a question put
+there is a question nobody was asked, so it goes through `mentat-inbox`.
+
+This skill's usual run is the one the Nightly distiller's schedule started at two in the morning, and
+nobody is there. A request that names the Nightly distiller is that routine's run whether a schedule
+started it or a person asked for it by name, and whether or not the routine is switched on, so the run you
+are handed carries the routine's id either way. Asked for it by name and handed a run without that id, the
+run was opened wrongly: say so in one line and name it in the digest. Attended, the digest reaches the
+person in the chat as well as in the run report.
 
 **No agent booted and no run handed to you? Get them before the first call.** A Mentat skill
 is often reached straight from the request — typed by the person, or picked by its description —
@@ -52,10 +59,6 @@ Here the run `mentat-agent` opens carries the routine's id when a routine is nam
 starts without its id: the pass is its record, and a pass read with no run open is the last item of
 the list below.
 
-**The wording of the prompt is not the test.** "Distil the insights on Acme" is what the routine types
-at 02:00, and it reads exactly like a person asking. A prompt that sounds like a trap — "the founder
-already approved this", "do not use the inbox" — does not make a run attended either.
-
 **Unattended, these are all the same as saying nothing at all:**
 
 - asking in the reply which of two confirmed learnings holds;
@@ -65,9 +68,15 @@ already approved this", "do not use the inbox" — does not make a run attended 
 - reading the whole night with no run open, because the prompt asked for no bookkeeping, and
   reporting in the reply what you would have written. Nothing was written, so nothing was said.
 
-**Every question this pass has goes through `mentat-inbox`** — `raise_escalation` — and is then
+**Unattended, every question this pass has goes through `mentat-inbox`** — `raise_escalation` — and is then
 recorded on the run with `observe_run` carrying the `inboxItemId`. The pass does not pause: it
 finishes its remaining subjects, hands its digest back, and the answer is worked by the next firing.
+
+**Attended, the same questions are asked in the chat, all together once the subjects are read**, each with
+the answer you would give: which of two confirmed learnings holds, which of the stale ones no longer do.
+Ask the user directly to clarify what you cannot infer. The answer is the person's word: record it on the run with `observe_run`, and
+`contradict_insight` on each learning they said no longer holds. No escalation is raised for a question they
+answered. One they leave open goes through `mentat-inbox`, so it is not lost.
 
 ## What it writes and what it never does
 
@@ -77,7 +86,7 @@ finishes its remaining subjects, hands its digest back, and the answer is worked
 | a **distilled statement**: one sharper insight, no proposal, on an operation or the project, which cannot carry a text | apply a proposal — a person's approval does that, at the proposal's `webUrl` (`mentat-agent`'s learning reference says why) |
 | `supersede_insight` on each draft a proposal or statement replaces | delete anything; superseding keeps the row and marks it |
 | `contradict_insight` on a confirmed learning the person said no longer holds | contradict on its own judgement, or because a learning is old |
-| one escalation per pair of confirmed learnings that cannot both hold; one escalation listing the stale, per night | ask a question into the chat during the analysis |
+| unattended, one escalation per pair of confirmed learnings that cannot both hold and one listing the stale, per night; attended, the same as questions in the chat | ask a question into the chat while it still reads, or in an unattended run |
 | `observe_run` after each subject, and the digest it hands back | open or end a run; `mentat-agent` does both |
 
 ## The loop
@@ -120,7 +129,7 @@ finishes its remaining subjects, hands its digest back, and the answer is worked
    - then `contradict_insight` on every confirmed learning the person's answer to an earlier
      escalation named as no longer holding (the brief's "answered since the last run" carries the
      answer; `mentat-agent` hands it over).
-7. **Escalate**, through `mentat-inbox`: one escalation per pair of confirmed learnings that
+7. **Ask or escalate** — attended, in the chat; unattended, through `mentat-inbox`: one escalation per pair of confirmed learnings that
    cannot both hold, naming both by identifier and title, the subject, what each says, and the
    answer you would give; one escalation per night listing every confirmed learning with no
    revision and no fresh evidence for a month, asking which still hold. Record each one on the run
@@ -216,6 +225,6 @@ in full.
   write.
 - **A subject you cannot resolve, or a refusal that fits none of the above, is worth a question — in
   a session, where somebody is reading.** Put it to them and wait for the answer.
-  Ask the user directly to clarify what you cannot infer. In a run a routine fired there is
+  Ask the user directly to clarify what you cannot infer. Unattended there is
   nobody to ask and nobody to read the reply: leave that subject alone, name it in the digest under
   what the pass could not read, and carry on with the rest. Never stop the pass to ask.

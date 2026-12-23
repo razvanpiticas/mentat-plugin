@@ -6,10 +6,13 @@ description: "Routines: switch on, run now. The routines menu — what a Mentat 
 # Mentat routines
 
 A routine is a row on the server: a name, a five-field cron line, the zone it is read in, the agent
-it boots, and instructions written to that agent. **The server never fires one.** This machine
-does, and only if an entry for it exists in a scheduler here. So a routine lives in two places, and
-switching it on means writing both — one without the other is a routine that never fires, or a
-schedule the product shows as off.
+it boots, and instructions written to that agent. **Mentat works out when it is due and which computer
+runs it.** One computer runs it at a time, through Workbench or through this plugin. Through the plugin a
+routine lives in two places: an entry in this computer's scheduler, and the row, which names this
+computer. The entry asks Mentat before it does anything, so one that is out of date starts nothing.
+
+Whoever has Workbench can tick the routine there instead. Workbench catches up on times it missed, which an
+entry here never does.
 
 **No agent booted and no run handed to you? Get them before the first call.** A Mentat skill
 is often reached straight from the request — typed by the person, or picked by its description —
@@ -33,8 +36,12 @@ server refuses these calls when they arrive with a run.
 
 With no argument: find the project (`list_portfolios`, `list_projects`, or `get_project` when the
 id is known), then `list_routines` and, on this machine, what is installed (below). Show one line per
-routine — name · cron line · read in · who does it · on or off · last fired · installed here or
-not — then offer: switch one on, switch one off, reschedule one, add one, run one now.
+routine — name · cron line · read in · who does it · on or off · next due · where it runs (`runner`: the
+computer, and Workbench or plugin) · what came of it last (`last`) · installed here or not — then offer:
+switch one on, switch one off, reschedule one, add one, run one now.
+
+A routine that is on, with no `runner`, starts nowhere: "No computer runs this yet". An entry here for one
+that is off or runs on another computer is refused every time. Say so on its line when you see either.
 
 Every project is born with three, all switched off until a person reads them: **Heartbeat** (twice
 a day: advances the plan by one row), **Nightly distiller** (folds the day's learnings), **Nightly
@@ -42,48 +49,74 @@ linker** (gives the day's inferred links their word).
 
 ## Switching a routine on
 
-1. `get_routine` and show the instructions whole. The person reads them and says yes; a routine is
-   switched on by somebody who has read it. Offer to change what does not fit (reschedule, below).
-   Ask the user directly to clarify what you cannot infer.
-2. **Server first:** `enable_routine`. `CONFLICT` "already switched on" means somebody did it, or
-   the entry is what is missing: go on to step 3 either way.
-3. **Then this machine.** The entry runs the harness on its own with the boot prompt, in this
-   project's directory:
+1. **The person reads it.** `get_routine` and show the instructions whole, with its schedule and its zone.
+   A routine is switched on by somebody who has read it. Offer to change what does not fit (reschedule,
+   below). Ask once whether to switch it on, on this computer. Ask the user directly to clarify what you cannot infer.
+2. **Another computer runs it already?** The routine is on, its `runner` names a computer, and that is not
+   this one as `schedule computer` prints it, or its `kind` is `Workbench`. Say "<computer> runs this now",
+   and that its schedule, instructions and earlier runs stay as they are when it moves. Move it only on a
+   second yes. Without it, stop: nothing has changed.
+3. **The entry first.** `schedule computer` for this computer's id and name, then `schedule add` with this
+   boot prompt, on one line, every value filled in:
 
-   > Use the mentat-agent skill: boot the agent "<agent name>" on the project "<project name>" and
-   > run its routine "<routine name>".
+   > Use the mentat-agent skill: scheduled start of routine <routine id> on computer <computer id>
+   > "<computer name>". Boot the agent "<agent name>" on the project "<project name>" and run its routine
+   > "<routine name>".
+
+   A routine that names no agent has no agent to boot: end the prompt with `Run the routine "<routine
+   name>" on the project "<project name>" as whoever is signed in.` instead.
 
    On a harness with no verified way to run a prompt on its own — Cursor, Gemini CLI, OpenCode,
-   OpenClaw, Hermes — print the routine's cron line, its zone and the boot prompt, and say: "install
-   this in a scheduler of your own that starts <harness> with that prompt; until then, run it by
-   hand with *run now*". Do not guess a command.
+   OpenClaw, Hermes — nothing is installed and the routine is not switched on. Say so, and offer
+   Workbench, or running it by hand (*run now*). Do not guess a command.
 
-   The command refuses a zone that is not this machine's: cron and Task Scheduler read the machine's
-   clock, and a line cannot be moved between zones honestly. Then offer to set the routine's *Read
-   in* to this machine's zone with `update_routine`, and install again.
-
-4. **If step 3 fails**, `disable_routine` and say so: a routine that is on and not installed is one
-   nobody notices never fires.
+   The command writes a crontab line, or a Task Scheduler task on Windows, in the place of the one the
+   routine may already have. It refuses a zone that is not this machine's: cron and Task Scheduler read the
+   machine's clock, and a line cannot be moved between zones honestly. Then offer to set the routine's *Read
+   in* to this machine's zone with `update_routine`, and install again. Any refusal here ends the switching
+   on: Mentat has heard nothing yet, and whatever ran the routine before still does.
+4. **Then Mentat.** `enable_routine(projectId, routineId, computerId, computerName, agent: "claude-code" |
+   "codex")`, with `replacesComputerId: <the computerId its runner had>` when the person said yes to a move.
+   It switches the routine on and gives it to this computer. **If Mentat refuses** with "This routine runs on
+   <computer>.", another computer took it meanwhile: ask about the move as in step 2, and only on a yes call
+   again with `replacesComputerId`. On a no, and on every other refusal, take the entry back at once with
+   `schedule remove --routine <routineId>`, and give the person the sentence as it came. What ran the routine
+   before still runs it.
 5. **Run it once now** (below) before trusting the schedule. The first run proves the sign-in
    reaches a run nobody started by hand, and on Claude Code it is where the tool approvals are
    saved.
 
-Report: on, installed as `<what>`, next fires at `<time>` in `<zone>`.
+Report: on, installed as `<what the command printed>`, next fires at `<time>` in `<zone>`, with the
+routine's `webUrl` as `enable_routine` answered it: it shows "Runs on <computer> · plugin" now. The computer
+has to be on, awake and online at that time.
 
 ## Switching a routine off
 
-This machine first — remove the entry (`schedule remove --routine <routineId>`, or delete the
-Desktop task, or tell the person which line to remove on a harness with no command) — then
-`disable_routine`. In that order: if the second fails, the routine is on but not installed, which
-never fires; the other way round is a schedule the product shows as off and still runs.
+`disable_routine`, then `schedule remove --routine <routineId>` when this computer has an entry. Nothing
+starts from the first call on, on any computer: an entry left somewhere asks at its time and is refused
+with "This routine is off."
+
+## The Environment Scanner
+
+It is the account's own routine, one for all projects. The list of every project has it, with
+`isThisProjectOn`. `get_routine`, `enable_routine`, `disable_routine` and `update_routine` take it with the id of
+any project, and change it for every project it covers: read `isThisProjectOn` on each and name those projects
+before you ask for the yes.
+
+- **Turn it on** as any routine, above. It names no agent. End its boot prompt with `Run the routine
+  "Environment Scanner" on every project it is switched on for, one after another, as whoever is signed in.`
+- **On no list**: the account has none yet. The first project that is put on a schedule makes it:
+  `mentat-operation`, "The environment scan".
+- **One project on or off it**: `switch_project_scan`, not these tools.
 
 ## Rescheduling or editing
 
 `update_routine` takes all five fields together — send the current values for what is not changing.
-When the routine is switched on and the line or the zone changed, reinstall the entry in the same
-breath: `schedule remove` then `schedule add`, or edit the Desktop task. Everything the routine says
-is in `get_routine`; rewrite instructions the way the seeded ones are written —
-[reference/writing-a-routine.md](reference/writing-a-routine.md).
+When the line or the zone changed and this computer runs the routine through the plugin, write its entry
+again in the same breath: `schedule add` with the new line, which takes the old entry's place. An entry at
+the old time is refused with "No scheduled time of this routine is due now." Workbench needs nothing: it
+asks Mentat for the time. Everything the routine says is in `get_routine`; rewrite instructions the way the
+seeded ones are written — [reference/writing-a-routine.md](reference/writing-a-routine.md).
 
 ## Adding a routine
 
@@ -96,12 +129,11 @@ to the agent in the second person, every step naming something that exists. Ask 
 ## Running a routine now
 
 An agent holds one running run, so the session's own run is closed first: hand back to
-`mentat-agent`, which invokes `mentat-linker` on it and ends it. Then use the `mentat-agent` skill
-with the agent, the project and the routine's name. It reads the
-routine with `get_routine`, opens a run naming the routine, and follows the instructions; the run's
+`mentat-agent`, which invokes `mentat-linker` on it and ends it. Then the `mentat-agent` skill with the
+project and the routine's name: its section "A routine asked for by name" runs it in this session; the run's
 summary lands in the person's inbox as the run report. This is how "run the linker", "run the
-distiller" and "run the heartbeat" are done by hand, and how a routine is tested before it is
-scheduled.
+distiller" and "run the heartbeat" are done by hand, and how a routine is tested once it is switched on.
+Nothing about its schedule or its computer changes.
 
 **A routine run by hand is still the routine's run**, and `start_run` carries its id — a routine that
 is switched off still names the work, and this is the one way of running one that the schedule has
@@ -110,16 +142,24 @@ somewhere else to say it, and takes nothing away.
 
 ## Reading a refusal
 
-- `CONFLICT` "already switched on" / "already switched off" — the server is where you wanted it;
-  check the entry on this machine instead.
+- "This routine runs on <computer>." — another computer runs it. Say so, and move it only on the person's
+  word, with `replacesComputerId`.
+- "This routine is off." — an entry still asks for a routine that is off. Nothing started. Switch it on, or
+  remove the entry.
+- "No scheduled time of this routine is due now.", "This scheduled time already ran." — the entry asked at
+  another time than the routine's, or something else ran it. Compare `schedule list` with `get_routine`.
+- No refusal, but `last` says again and again "Computer was not available" for this computer while it was on —
+  the entry never reached Mentat. One that an earlier version of this plugin wrote can't start under an
+  account folder with letters such as `Ș`. Write it again with `schedule add`, and run it once now.
 - `CONFLICT` naming the routine's name — the project already has one; pick another.
 - `NOT_FOUND` on an agent — not one this project can boot; `list_agents` again.
 - `INVALID_ARGUMENT` naming `schedule` or `timeZone` — the line does not parse, or the zone is not
   one the server knows; show the person the field.
 - `400` saying only a person sets a project's schedule — the call was made inside a run. It never
   should be: this skill carries no `runId`.
-- `schedule add` refusing the zone, or a line Task Scheduler cannot express — the message says
-  what to change; [reference/scheduler.md](reference/scheduler.md) has the limits.
+- `schedule add` refusing the zone, a line Task Scheduler cannot express, a harness not on the PATH, or a
+  prompt without the routine's and the computer's ids — the message says what to change;
+  [reference/scheduler.md](reference/scheduler.md) has the limits.
 
 **A code is never said alone.** The person has not learnt Mentat's codes. Whenever you name a row to
 the person — in the chat, in a question, in an inbox message, in a comment, in a run's summary — say what
@@ -160,9 +200,12 @@ in full.
 
 ## Rules that are easy to get wrong
 
-- **Both places or neither.** On: server, then machine. Off: machine, then server.
+- **Both places or neither.** The entry first, then Mentat; refused by Mentat, the entry goes again.
+- **One computer runs it.** Moving it here takes a yes of its own.
 - **Nobody switches on what they have not read.** `get_routine` first, always.
 - **Never inside a run.** These are the person's calls.
 - **Never guess the zone.** Ask, and refuse to install a line the machine would read in another.
-- **The server never fires anything.** A routine that is on and has no entry here is silent.
+- **On is not enough.** A routine that is on and that no computer runs starts nowhere.
+- **An entry an earlier plugin wrote** names no computer, so it is refused once a computer runs the routine.
+  Switch the routine on again here, and the entry is written over.
 - **A first run by hand before a first run by schedule.**

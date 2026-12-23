@@ -13,7 +13,7 @@ import { dirname, join } from "node:path"
  *
  * <p><b>And it takes no long command either.</b> `/TR` is capped at 261 characters — the refusal is
  * `ERROR: Value for '/TR' option cannot be more than 261 character(s)`, met live on 2026-09-21 — and
- * a project path plus the boot prompt plus the flags is comfortably past it. So the task runs a
+ * a project path plus the prompt plus the flags is comfortably past it. So the task runs a
  * small script this command writes, one per routine, and `/TR` carries only its path. The script is
  * where the directory change and the harness command live, and `remove` deletes it with the tasks.</p>
  *
@@ -59,6 +59,30 @@ const COMMAND_PROMPT = "cmd /c"
 /** The line of the script that says where the harness starts. */
 const DIRECTORY_CHANGE = "cd /d"
 
+/**
+ * Makes `cmd` read the rest of the script as the UTF-8 it is written in. It would read it in the computer's own code
+ * page, and find no directory and no harness under an account folder such as `Ștefan`.
+ */
+const READ_AS_UTF8 = "chcp 65001 >nul"
+
+/**
+ * What ends the script when the directory change fails, so a moved or deleted project never starts
+ * the harness unattended in Task Scheduler's own working directory. Cron stops the same way, on `&&`.
+ */
+const STOP_WHEN_DIRECTORY_IS_MISSING = "|| exit /b 1"
+
+/** How `cmd` quotes an argument, and how a quote inside one is written so the quoting never ends. */
+const COMMAND_PROMPT_QUOTE = '"'
+const DOUBLED_QUOTE = '""'
+
+/** A run of backslashes before a quote, and one at the very end, which `quoteForCommandPrompt` doubles. */
+const BACKSLASHES_BEFORE_QUOTE = /(\\*)"/g
+const TRAILING_BACKSLASHES = /(\\+)$/
+
+/** A script expands `%name%` before anything else, so a literal `%` is written twice. */
+const PERCENT = "%"
+const ESCAPED_PERCENT = "%%"
+
 /** `schtasks` as the operating system holds it. */
 export const systemSchtasks = (args) => execFileSync("schtasks", args, { encoding: "utf8" })
 
@@ -78,14 +102,32 @@ export const systemScriptFiles = Object.freeze({
 /**
  * Quotes one argument for `cmd`, which is what the script is parsed by.
  *
- * Double quotes with the inner ones escaped: `cmd` passes a backslash-escaped quote through to the
- * program it starts, whose own argument parsing turns it back into a quote. The boot prompt names
- * the agent, the project and the routine in quotes, so this is not a corner case.
+ * <p><b>An inner quote is doubled, never backslash-escaped.</b> `cmd` toggles its quoting on every
+ * `"` and knows nothing of `\"`, so `\"Tom & Jerry\"` puts the `&` outside the quotes and splits the
+ * command there. A doubled quote toggles twice, so `cmd` stays inside the quotes for the whole
+ * argument — also when an npm shim such as `claude.cmd` parses it a second time through `%*` — and
+ * the program's own argument parsing reads `""` inside quotes as one literal quote. Checked live on
+ * 2026-10-18 against `claude.cmd` and `codex.cmd` through their npm shims and `node` started
+ * directly: each read `boot "Producer" on "Tom & Jerry" | x > y ^ at 50% !z!` back whole.</p>
+ *
+ * <p>Backslashes are doubled where the program would otherwise read them as escaping the quote
+ * after them: before an inner quote, and at the end of the argument before the closing one.</p>
+ *
+ * <p>`%` is doubled because a script expands `%name%` before it parses anything, quotes included.</p>
  *
  * @param {string} text the argument as it should reach the program
  * @returns {string} the argument as it is written into the script
  */
-export const quoteForCommandPrompt = (text) => '"' + text.replaceAll('"', '\\"') + '"'
+export const quoteForCommandPrompt = (text) => {
+  const quoted = text
+    .replace(BACKSLASHES_BEFORE_QUOTE, "$1$1" + DOUBLED_QUOTE)
+    .replace(TRAILING_BACKSLASHES, "$1$1")
+
+  return COMMAND_PROMPT_QUOTE + escapePercent(quoted) + COMMAND_PROMPT_QUOTE
+}
+
+/** `%` as a script has to carry it to reach the program as one `%`. */
+const escapePercent = (text) => text.replaceAll(PERCENT, ESCAPED_PERCENT)
 
 /**
  * Turns one cron line into the tasks Task Scheduler can express, or refuses it.
@@ -123,7 +165,9 @@ export const planTasks = (cronLine) => {
 }
 
 /**
- * Writes the routine's script and one task per time of day, and refuses when it already has one.
+ * Writes the routine's script and one task per time of day, in the place of what this routine may
+ * already have: a task of the same name is written over, and one left over from more times of day is
+ * deleted last, so a creation that fails leaves the old ones firing.
  *
  * @param {object} options
  * @param {string} options.routineId the routine the tasks belong to
@@ -141,11 +185,7 @@ export const addTasks = ({ routineId, cronLine, projectDirectory, command, run =
   if (!command) throw new Error("A Task Scheduler entry needs the command to run.")
 
   const planned = planTasks(cronLine)
-
-  if (listTasks({ routineId, run, files }).length > 0) {
-    throw new Error(`This machine already carries a Task Scheduler entry for routine ${routineId}. Remove it first: mentat schedule remove --routine ${routineId}.`)
-  }
-
+  const before = listTasks({ routineId, run, files })
   const scriptPath = pathOfScript(routineId, files)
   const action = `${COMMAND_PROMPT} "${scriptPath}"`
 
@@ -155,7 +195,7 @@ export const addTasks = ({ routineId, cronLine, projectDirectory, command, run =
 
   files.write(scriptPath, buildScript(routineId, projectDirectory, command))
 
-  return planned.map((task, index) => {
+  const written = planned.map((task, index) => {
     const taskName = index === 0 ? `${TASK_NAME_PREFIX}${routineId}` : `${TASK_NAME_PREFIX}${routineId} ${index + 1}`
     const startTime = `${pad(task.hour)}:${pad(task.minute)}`
     const args = ["/Create", "/SC", task.scheduleType]
@@ -174,6 +214,11 @@ export const addTasks = ({ routineId, cronLine, projectDirectory, command, run =
       installedAs: `${taskName}: ${action} → ${DIRECTORY_CHANGE} "${projectDirectory}" && ${command}`,
     }
   })
+
+  const names = written.map((task) => task.taskName)
+  for (const { taskName } of before.filter((task) => !names.includes(task.taskName))) run(["/Delete", "/TN", taskName, "/F"])
+
+  return written
 }
 
 /**
@@ -214,15 +259,17 @@ const pathOfScript = (routineId, files) => join(files.directory(), `${routineId}
 /**
  * The script one routine's tasks run.
  *
- * The directory is in plain quotes because a Windows path cannot contain one; the command was
- * already quoted for `cmd` by whoever built it.
+ * The directory is in plain quotes because a Windows path cannot contain one, with its `%` doubled
+ * because a path can; the command was already quoted for `cmd` by whoever built it. The script exits
+ * when the directory change fails, so the command never runs anywhere but the project.
  */
 const buildScript = (routineId, projectDirectory, command) =>
   [
     "@echo off",
+    READ_AS_UTF8,
     `rem Written by mentat schedule for routine ${routineId}.`,
     `rem Remove it with: mentat schedule remove --routine ${routineId}`,
-    `${DIRECTORY_CHANGE} "${projectDirectory}"`,
+    `${DIRECTORY_CHANGE} ${COMMAND_PROMPT_QUOTE}${escapePercent(projectDirectory)}${COMMAND_PROMPT_QUOTE} ${STOP_WHEN_DIRECTORY_IS_MISSING}`,
     command,
     "",
   ].join("\r\n")
@@ -262,8 +309,11 @@ const readScript = (contents) => {
   const directory = lines.find((line) => line.startsWith(DIRECTORY_CHANGE))
   if (directory === undefined) return { projectDirectory: "", command: "" }
 
+  // A script an earlier version of this command wrote goes on when the directory is missing.
+  const quotedDirectory = directory.slice(DIRECTORY_CHANGE.length).replace(STOP_WHEN_DIRECTORY_IS_MISSING, "").trim()
+
   return {
-    projectDirectory: directory.slice(DIRECTORY_CHANGE.length).trim().replace(/^"|"$/g, ""),
+    projectDirectory: quotedDirectory.replace(/^"|"$/g, "").replaceAll(ESCAPED_PERCENT, PERCENT),
     command: lines.slice(lines.indexOf(directory) + 1).join(" "),
   }
 }

@@ -2,8 +2,8 @@
 
 ## The unattended rule, applied here
 
-You know the run is a routine's because it was opened with a routine and `mentat-agent` said so.
-Then every "ask" above is one of two things.
+You know it from the run's `startedAs`: a routine a person asked for in this session is attended.
+Unattended, every "ask" above is one of two things.
 
 | Step | Attended | Unattended |
 | --- | --- | --- |
