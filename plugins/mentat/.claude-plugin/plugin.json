@@ -1,6 +1,6 @@
 {
   "name": "mentat",
-  "version": "0.8.0+c1c4a1ab3ea3",
+  "version": "0.8.0+e4d50e4f0e35",
   "description": "Drives the Mentat MCP server — project data, tenant-scoped, under the caller's own permissions.",
   "author": {
     "name": "Mentat"
