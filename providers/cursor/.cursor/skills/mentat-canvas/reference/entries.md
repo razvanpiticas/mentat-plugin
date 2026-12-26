@@ -400,6 +400,43 @@ at it."; "… Strategy Canvas <code> compares it." on our value proposition; "�
 targets it." on a segment; and on a job, pain, gain, reliever or creator a factor matches or comes
 from, or the Core delivers.
 
+## Environment
+
+`get_block` on `EN` lists the notes in `block.entries` and answers what a scan of the world wrote in short
+under `environment`: the `conclusions` of the four force cards, one row for each of the `forces` with its
+effects in one line and `lockedByAPerson`, the `kindsWithNothing`, one row for each of the `changes` with its
+`decision` and `nextDay`, the day that counts (at most 40, the dropped last, the rest counted in
+`changesLeftOut`), and `takenOffByAPerson` with why.
+`get_entry` reads one force or change whole, its effects and their ids under `fields.impacts`, those a person removed
+under `fields.removedImpacts`.
+
+| What | Tool | Rules |
+| --- | --- | --- |
+| `EN.FORCE`, how one thing around the business stands | `write_environment_force`, whole: new, or with `forceId` | One of fifteen kinds, which gives its card. `Confirmed` or `Reported` only, with at least one source. A new one has 1 to 8 effects. `add_entry`, `update_entry` and `delete_entry` refuse it; `retire_entry` ends one, and a run never one a person wrote or one with an effect a person wrote or removed. How it stands is at most 600 characters. On a force a person wrote a run moves `reviewedOn`, and names the direction while it is `NotKnownYet` |
+| `EN.CHANGE`, "before X, now Y" | `write_environment_change`, whole: new, or with `changeId` | As a force: sources, 1 to 8 effects. `missingFigure` goes with `NotJudged`, and only then. `waitsForBlockCodes` names only blocks that are still empty. The decision is not part of it, and this write leaves it as it is. `add_entry`, `update_entry`, `delete_entry` and `retire_entry` refuse it: one that is over is dropped |
+| What we do about a change | `decide_environment_change` | `Act` takes `whatToDo`, `actBy` (today or later where the project is) and `firstReasonItCouldFail`; `Wait` takes `reopensWhen`; `Drop` takes neither. Each takes `reason`. A run never changes what a person decided |
+| What it does to the business | `write_environment_impacts`, whole: 1 to 8 | Each hits one entry, risk, hypothesis or goal, or a block when nothing written there is the part. One left out goes, except a person's, which counts among the 8 |
+| What one side of the world does to the business now | `write_environment_card` | From inside a scan's run only, for `MarketForces`, `IndustryForces`, `KeyTrends` or `MacroeconomicForces` |
+| What the person says about one effect | `correct_environment_impact`: helps or hurts, how strongly, why; `remove_environment_impact`: it does not touch that part | On their word, never from inside a run. No scan writes over either. The only effect a row has is not removed: take the row off |
+| A row that is not about this business | `take_environment_row_off`, with their reason; `put_environment_row_back` undoes it | On their word, never from inside a run. While it is off nobody brings it back but a person |
+| What the person wants the scan to look into | `ask_environment_scan`: a link, or a question in their words, up to 500 characters | On their word, never from inside a run. It stands first in the line, starts no scan and takes no canvas version |
+
+Send the scan's `runId` on every write: without it the words are taken for a person's. A person's own force, their
+words for one and their decision go through `write_environment_force` and `decide_environment_change` with no `runId`.
+
+| Refusal | What it means |
+| --- | --- |
+| "<code> already says this. Send its id to bring it up to date." | the world row, the name or the first source is on the block already |
+| "A person wrote this on <day>, and no scan writes over it. Say in the brief what you found." | a person wrote the force, decided on the change, or took the row off. On a task you propose: it is about a row they took off |
+| "A person wrote the effect on <code> on <day>, and no scan writes over it. …", "A person removed the effect on <code> on <day>, and no scan writes it again. …" | that part is theirs: leave your effect on it out, and send the others. From `retire_entry`: the force stays, because that effect would go with it. Send it back as it stands with today as `reviewedOn` |
+| "It is the only effect. Nothing stays on the block without one: take the whole row off instead." | `take_environment_row_off`, once the person said so |
+| "Only a person corrects what stands on the Environment block, takes it off or puts it back, …" | you sent a `runId`: say in the brief what you found |
+| "Only a person asks the scan to look into something, …" | you sent a `runId`: a scan puts what it saw in line itself, with the outcome `WaitsItsTurn` |
+| "<words> was asked already. It waits in place <n> …" | tell the person: the next scan takes it |
+| "<day> has passed. Pick the last day on which doing it still helps." | decide again: a later day, `Wait`, or `Drop` because it is over |
+| "<code> is not empty. Test the change against what is written there, and leave it out." | that block answers its question by now |
+| "Say what this does to the business: at least one effect, …" | nothing stands on Environment without one |
+
 ## The idea
 
 | What | Tool, each with `ideationVersion` |

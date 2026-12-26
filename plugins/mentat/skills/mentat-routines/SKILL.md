@@ -111,16 +111,21 @@ with "This routine is off."
 
 ## The Environment Scanner
 
-It is the account's own routine, one for all projects. The list of every project has it, with
-`isThisProjectOn`. `get_routine`, `enable_routine`, `disable_routine` and `update_routine` take it with the id of
-any project, and change it for every project it covers: read `isThisProjectOn` on each and name those projects
-before you ask for the yes.
+It is the account's own routine, one for all projects, there from the account's first project on and born off.
+The list of every project has it. `projects` names the ones it scans or, while it was never switched on, the ones
+it will take when it is: every project with an idea that nobody took out, save the stopped and the archived
+ones. `get_routine`, `enable_routine`, `disable_routine` and `update_routine` take it with the id of any project,
+and change it for all of them: name `projects` before you ask for the yes.
 
 - **Turn it on** as any routine, above. It names no agent. End its boot prompt with `Run the routine
   "Environment Scanner" on every project it is switched on for, one after another, as whoever is signed in.`
-- **On no list**: the account has none yet. The first project that is put on a schedule makes it:
-  `mentat-operation`, "The environment scan".
-- **One project on or off it**: `switch_project_scan`, not these tools.
+  With no project in `projects` it is not turned on. Say "No project yet.", and what gives it one: a project
+  whose idea nobody wrote needs that first (`idea-hypothesis`), and one that was left out is included with
+  `switch_project_scan`, on the person's yes. Then turn it on.
+- **One project in or out of it**: `switch_project_scan`, not these tools. It never turns the routine on or off,
+  and it is refused for a project with no idea, a stopped one and an archived one. A project that is stopped or
+  archived later is left out from then on, and a stopped one is in it again once it is brought back. A project
+  made after the scanner was switched on is not in it until somebody includes it.
 
 ## Rescheduling or editing
 
@@ -183,7 +188,7 @@ costs". G is a goal (G-01 the mission), H a hypothesis, T an experiment, E a pie
 question, R a risk, IDEA an idea, W a task or another item on the board, DEC a decision; an entry's
 code starts with its block's: CS Customer Segments, VP Value Proposition, CH Channels, CR Customer
 Relationships, RS Revenue Streams, CO Cost Structure, KR Key Resources, KA Key Activities, KP Key
-Partners, CL Competitive Landscape, MM Market Mechanics, ID Innovation and Dislocation. Name a block by
+Partners, CL Competitive Landscape, EN Environment, which also holds the older entries coded MM and ID. Name a block by
 its name, a step of the plan by its title, a tier of the plan by its name, Discovery or Economics —
 never its code, such as T4, alone. A bare code belongs only in a tool call.
 

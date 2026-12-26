@@ -5,7 +5,7 @@ description: "Reads and writes a Mentat project's business model canvas through 
 
 # Mentat canvas
 
-The canvas is a project's business model: twelve blocks, each holding entries of the kinds it
+The canvas is a project's business model: eleven blocks, each holding entries of the kinds it
 accepts, plus the hypotheses made about it, the experiments that test those hypotheses, the evidence
 they produce, and the questions, risks and ideas pinned alongside. Every tool call is made as the signed-in
 person inside their own organisation — the connection and sign-in are the `mentat` skill's job; this
@@ -288,6 +288,19 @@ guesses of a Competitive Position's, are `CL.MOAT` entries, never cards: ours ar
 Core, and `lock_core` locks it with the plan for building it when the founder locks it. The rules each
 holds, the shapes and the refusals are in [reference/entries.md](reference/entries.md).
 
+## Environment
+
+Environment (`EN`) holds what the world around the business does to it. A force (`EN.FORCE`) is how one
+thing stands: written with `write_environment_force`, never `add_entry`, and always with what it does to a
+part of this canvas or to a goal. A change (`EN.CHANGE`) is "before X, now Y": `write_environment_change`
+writes what is true about it, with its effects, and `decide_environment_change` what we do about it: Act,
+Wait or Drop. It stands on the Changes card once that is decided. `write_environment_impacts` writes the
+effects of either alone, and `write_environment_card` the conclusion of one of the four force cards, from
+inside a scan's run only. What a person wrote or decided there stays theirs. When the person tells you that a
+row is wrong or not about this business, write it as theirs, with no `runId`: `correct_environment_impact`,
+`remove_environment_impact`, `take_environment_row_off`, `put_environment_row_back`. What they want the next scan
+to look into goes first in its line with `ask_environment_scan`. Inside a run these are refused: say it in the brief. The rules are in [reference/entries.md](reference/entries.md).
+
 ## The idea
 
 The project's idea is not a block: the founder's starting point, the candidates weighed with their
@@ -499,7 +512,7 @@ costs". G is a goal (G-01 the mission), H a hypothesis, T an experiment, E a pie
 question, R a risk, IDEA an idea, W a task or another item on the board, DEC a decision; an entry's
 code starts with its block's: CS Customer Segments, VP Value Proposition, CH Channels, CR Customer
 Relationships, RS Revenue Streams, CO Cost Structure, KR Key Resources, KA Key Activities, KP Key
-Partners, CL Competitive Landscape, MM Market Mechanics, ID Innovation and Dislocation. Name a block by
+Partners, CL Competitive Landscape, EN Environment, which also holds the older entries coded MM and ID. Name a block by
 its name, a step of the plan by its title, a tier of the plan by its name, Discovery or Economics —
 never its code, such as T4, alone. A bare code belongs only in a tool call.
 

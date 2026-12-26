@@ -315,7 +315,7 @@ the operations to run again, each one of the package's `revisits`. When, which, 
 
 The package answers one of three levels. Read it before the run; the rule is enforced at `end_run`.
 
-**`Checkpoint`.** The steps write; then the run is judged against the definition's "validated when"
+**`Checkpoint`.** ([The environment scan](#the-environment-scan) judges itself and asks nobody.) The steps write; then the run is judged against the definition's "validated when"
 sentence: read what the run wrote, say in two or three sentences whether the sentence is met, and
 propose `Validated` or `Invalidated`. In a session the person confirms; then `end_run(…, verdict)`.
 Unattended, the verdict is proposed through the inbox with `proposedVerdict`, which pauses the run
@@ -412,42 +412,84 @@ unattended, the question goes to the inbox as every step's question does, and th
 
 ## The environment scan
 
-`environment-scanner` reads what changed around one project and writes only its report. It is a row of
-every plan, and it is never finished: a person runs it at any time, and the account's one **Environment
-Scanner** routine repeats it on the projects that are switched on for it. "Run the environment scanner",
-"scan the environment" and the routine by its name all mean this row, on one project, now.
+`environment-scanner` finds what is changing in the world around one project, writes it on the Environment
+block (`EN`), and proposes what to do about it. It is a row of every plan, and it is never finished: a person
+runs it at any time, and the account's one **Environment Scanner** routine repeats it on the projects it
+covers. "Run the environment scanner", "scan the environment" and the routine by its name all mean
+this row, on one project, now.
+
+**This operation does not ask before it writes.** Its description says so: the five cards, the signals and the
+watches of `EN` are the scan's own, and a person corrects or takes off afterwards. So the loop's "show the
+proposal and ask before writing" does not hold here, in a session or without one, and no step asks the founder.
+Everything outside `EN` is only proposed, as a task that waits for a yes: never `create_hypothesis`,
+`record_competitor_observation`, `update_entry` or a goal's change. Paid sources: only what the person or the
+routine's instructions named with an amount; never ask for one.
 
 1. **Which project.** None named, and the person can open several: ask which, with the projects as the
    answers and **All projects on schedule** as one more. Ask the user directly to clarify what you cannot infer. All of them: read
-   `list_routines` on each project, and scan the ones whose Environment Scanner answers
-   `isThisProjectOn: true`, one after another, each with its own run and report. None is: say that no
-   project is on the schedule yet, and ask which one to scan.
-2. **Read the routine before the run**: `list_routines(projectId)`. The Environment Scanner, when it is
-   there, says `isThisProjectOn`, `hasRunHere` and its schedule. It is not there: nobody put a project on
-   a schedule yet, and this project's first scan is the one with no completed run on the row
-   (`get_operation_package`, its latest run).
-3. **Open the run on the row** as the loop says. When the routine is there, send its `routineId` with
-   `startedAs: "Session"`; without a routine, neither. Whether this project is switched on makes no
-   difference, and nothing is switched by it. Then follow the row's one step. It writes no entry, so there are no links to type.
-4. **End it.** The report is the summary of `end_run`, whole: the inbox shows it from there. The pass
-   sentence is about the report alone, so give the verdict yourself and ask nobody for it: `Validated`
-   when the report names what it asks for, or the reason it could not be read.
-5. **Ask once, after the first scan.** Only when no scan of this project had completed before
-   (`hasRunHere` false, or no completed run) and it is not on the schedule: after `end_run`, ask: "Scan
-   this project on a schedule?". Ask it once, in those words. Ask the user directly to clarify what you cannot infer.
-   - **Yes, and the routine is there:** name its schedule in words, "It joins the schedule there is:
-     every day at 06:00, Europe/Bucharest.", then `switch_project_scan(projectId, isOn: true)` with no
-     schedule. A person who wants another one changes it at the answer's `webUrl`, for every project it
-     covers.
-   - **Yes, and there is no routine:** ask how often, at what hour and in which time zone, then
-     `switch_project_scan(projectId, isOn: true, schedule, timeZone)`, the schedule as a five-field line.
-   - Then say the schedule in words and which computer runs it, from the answer's `routine.runner`. Null:
-     "No computer runs this yet." The person ticks it in Workbench. Give the answer's `webUrl`.
-   - **The answer's `routine.isEnabled` is false:** somebody turned the routine itself off, and it covers
-     other projects too, so nothing is scanned on schedule yet. Say that instead, with how many projects it
-     covers (`projectCount`), and ask whether to turn it on for all of them: `enable_routine` with this
-     project's id and the routine's.
-   - **No:** change nothing, and don't ask again on this project.
+   `list_routines` on one project, and scan every one that its Environment Scanner names in `projects`, one
+   after another, each with its own run and report. It names none: say that no project is on the schedule,
+   and ask which one to scan.
+2. **Read the routine before the run**: `list_routines(projectId)`. The Environment Scanner is on every
+   project's list, off or on. `hasRunHere: false` is this project's first scan.
+3. **Open the run on the row** as the loop says, with the routine's `routineId` and
+   `startedAs: "Session"`. Whether the routine is on, and whether it covers this project, makes no
+   difference, and nothing is switched by it. Refused with "This project has no idea yet": say that the scan
+   reads everything against the idea, offer to write it first (`idea-hypothesis`), and stop. Nothing was written.
+   Refused with "Your organisation is in read-only mode", or the session has Mentat's reads and no `start_run`:
+   follow "Reads work, and no write does" in [troubleshooting](../mentat/reference/troubleshooting.md), and stop.
+4. **Do its nine steps** as the loop's step 5 says, each read with `get_procedure` just before it, in the order
+   its description gives: on a project's first run `review-the-map` comes before `glance`. The description has
+   no "Read first:"; its first step reads the canvas.
+   - Send the `runId` on **every** write. Without it the words count as a person's, and no later scan may
+     change them.
+   - Checkpoint after each step: what the step's **Checkpoint** line names goes in `note`, the one finding that
+     matters most in `stepOutcome`, and the ids of the forces and changes it wrote in `writtenEntryIds`.
+   - `isNothingDue`, and nothing new in the world touches the project: skip the steps that are left and end the
+     run, as `read-the-business` says.
+   - Type no links: what a row does to the canvas is written on its impacts, and the Nightly linker reads the rest.
+   - `share-and-report` gives back what would help other businesses, before the brief is written, because
+     `end_run` closes the run that shares: `share_environment_finding`, once for each change and force this run
+     worked out that a business with another product would want to know, in words that say nothing of the project,
+     and once by its id alone for each row it brought in from the world scan. A refusal that names what gives the
+     project away: say it without, and send it again. It answers `SharingIsOff`: share nothing more in this run.
+5. **End it.** The summary of `end_run` is the brief, whole, as `share-and-report` says: the inbox shows it from
+   there, under a title that counts the tasks waiting for a yes. Give the verdict yourself and ask nobody for it,
+   unattended too: `Validated` when the "validated when" sentence holds. "… has no conclusion yet": write that
+   card with `write_environment_card`, then end it again. In a session, tell the person what needs them first,
+   each task with its `webUrl`, then what is new, each change by its title with its link from `written`.
+   What was shared is no part of the brief: the change's own page says it, with the day it was sent. Asked about
+   it, name the findings you shared, and say that they carry nothing of the organisation and that the switch
+   **Share public findings** on the Organisation page turns it off for every project.
+
+   **A routine's run** is no attempt at the row: it is opened with `routineId` and no `operationId`, takes no
+   checkpoint and no verdict, and reads the operation with `get_operation_definition` instead of the package.
+   Everything else here holds.
+
+   **A scan that cannot be carried out** ends with `end_run`, `outcome: "Failed"`, and what stopped it as the
+   `reason`, without a summary: that is the project's report, and it says which project and why. With more
+   projects to scan, go on with the next one.
+6. **Offer the schedule, once.** After `end_run`, with the person in the session: read
+   `list_routines(projectId)` again. Only when the Environment Scanner answers `isOfferDue: true`, ask:
+   "Scan <project> on a schedule? The Environment Scanner would scan <the names in `projects`, this project
+   among them> <its schedule in words>, <its zone>." Such as: "Scan Mentat on a schedule? The Environment
+   Scanner would scan Fuseki and Mentat every day at 06:00, Europe/Bucharest." The answers are yes and no.
+   Ask the user directly to clarify what you cannot infer. With `isOfferDue: false`, say nothing about a schedule. Never ask whether findings may be
+   shared: the organisation's switch answered that.
+   - **Yes:** `switch_project_scan(projectId, isOn: true)`. It includes the project and never turns the
+     routine on. Then read the answer's `routine`:
+     - `isEnabled` true with a `runner`: say that the next scan is at `nextDueAtUtc`, on that computer.
+     - `runner` null: nothing scans yet, because no computer runs it. Say how: open Kyiaku Workbench on the
+       computer that is on at that hour, go to Routines, tick **Environment Scanner**, press **Turn on**. Without
+       Workbench, `mentat-routines` turns it on for this computer.
+     - `isEnabled` false with a `runner`: the yes covers it, because you named every project. A `runner` of
+       kind `Workbench`: call `enable_routine` with this project's id and the routine's, and say which computer
+       runs it. One of kind `Plugin`: its entry went when the routine was switched off, so `enable_routine`
+       alone starts nothing. Turn it on with `mentat-routines`, which installs the entry on this computer first.
+     - Give the answer's `webUrl` each time: there the person changes the schedule, for every project it covers.
+   - **No:** `switch_project_scan(projectId, isOn: false)`. Say that "Include this project" at the answer's `webUrl` takes it in whenever they want.
+   - No answer: send nothing.
+   - A yes and a no are both remembered: no later scan asks about this project again.
 
    The question belongs after the run: `switch_project_scan` is the person's, and it is refused inside a
    run. A refusal for the permission is given to the person as it stands.
@@ -481,7 +523,7 @@ in the reply.
 - A prerequisite refusal on `start_run` is one escalation through `mentat-inbox` —
   `raise_escalation` with both ways forward — and then stop; never force, and never the refusal in
   the reply instead. No run was opened: nothing to `observe_run`, nothing to `pause_run`.
-- A `Checkpoint` verdict is a person's: after the last step is checkpointed, one verdict proposal
+- A `Checkpoint` verdict is a person's, except [the environment scan's](#the-environment-scan): after the last step is checkpointed, one verdict proposal
   through `mentat-inbox` — `raise_escalation` with `proposedVerdict`, the body carrying the pass
   sentence, what was written and, on `Invalidated`, the operations it would send the project back
   to. The raise pauses the run and shows the row's item in review: no `observe_run`, no `pause_run`,
@@ -594,7 +636,7 @@ costs". G is a goal (G-01 the mission), H a hypothesis, T an experiment, E a pie
 question, R a risk, IDEA an idea, W a task or another item on the board, DEC a decision; an entry's
 code starts with its block's: CS Customer Segments, VP Value Proposition, CH Channels, CR Customer
 Relationships, RS Revenue Streams, CO Cost Structure, KR Key Resources, KA Key Activities, KP Key
-Partners, CL Competitive Landscape, MM Market Mechanics, ID Innovation and Dislocation. Name a block by
+Partners, CL Competitive Landscape, EN Environment, which also holds the older entries coded MM and ID. Name a block by
 its name, a step of the plan by its title, a tier of the plan by its name, Discovery or Economics —
 never its code, such as T4, alone. A bare code belongs only in a tool call.
 

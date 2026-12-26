@@ -90,7 +90,7 @@ costs". G is a goal (G-01 the mission), H a hypothesis, T an experiment, E a pie
 question, R a risk, IDEA an idea, W a task or another item on the board, DEC a decision; an entry's
 code starts with its block's: CS Customer Segments, VP Value Proposition, CH Channels, CR Customer
 Relationships, RS Revenue Streams, CO Cost Structure, KR Key Resources, KA Key Activities, KP Key
-Partners, CL Competitive Landscape, MM Market Mechanics, ID Innovation and Dislocation. Name a block by
+Partners, CL Competitive Landscape, EN Environment, which also holds the older entries coded MM and ID. Name a block by
 its name, a step of the plan by its title, a tier of the plan by its name, Discovery or Economics —
 never its code, such as T4, alone. A bare code belongs only in a tool call.
 

@@ -199,15 +199,15 @@ organisations and require current membership. Keep private project details out o
 
 ## The tools
 
-The member catalogue has 209 tools. Six read published world findings and their evidence.
+The member catalogue has 226 tools. Six read published world findings and their evidence.
 Two read the blog and wiki at mentat.business through Kyiaku's Articles service
 (the `mentat-search` skill uses them). One reports your tool inventory.
-BusinessIntelligence provides forty-seven reads (portfolios,
+BusinessIntelligence provides fifty-one reads (portfolios,
 projects, where a project stands, the canvas, one block by code, one entry whole, one customer segment, one value
 proposition by its sections, our product and its features, one competitor's record, the idea, one hypothesis, one experiment, the method cards, one procedure of the method
 catalogue, a project's plan, its runs, its agents, routines and goals, its learnings, its board, its
-change log, its decision ledger, and the three ways of finding a row nobody knows the code of) and
-one hundred and fifty-two writes (entries — our product, its features and sub-features among them —, segments and their parts, end user profiles and
+change log, its decision ledger, what a scan of the world does today, what is new in the world since the last one, what the scans saw and what they watch, and the three ways of finding a row nobody knows the code of) and
+one hundred and sixty-five writes (entries — our product, its features and sub-features among them —, segments and their parts, end user profiles and
 personas, value maps, the design of our value proposition and fit, competitors, their records and the Strategy Canvas, the idea, hypotheses, experiments, evidence, questions, risks, ideas,
 contradictions, insights, the plan's rows, runs, gates, agents, routines and goals, the
 board's jobs, escalations, messages and decisions). The full table with permissions and which tools take which version
@@ -258,7 +258,7 @@ costs". G is a goal (G-01 the mission), H a hypothesis, T an experiment, E a pie
 question, R a risk, IDEA an idea, W a task or another item on the board, DEC a decision; an entry's
 code starts with its block's: CS Customer Segments, VP Value Proposition, CH Channels, CR Customer
 Relationships, RS Revenue Streams, CO Cost Structure, KR Key Resources, KA Key Activities, KP Key
-Partners, CL Competitive Landscape, MM Market Mechanics, ID Innovation and Dislocation. Name a block by
+Partners, CL Competitive Landscape, EN Environment, which also holds the older entries coded MM and ID. Name a block by
 its name, a step of the plan by its title, a tier of the plan by its name, Discovery or Economics —
 never its code, such as T4, alone. A bare code belongs only in a tool call.
 

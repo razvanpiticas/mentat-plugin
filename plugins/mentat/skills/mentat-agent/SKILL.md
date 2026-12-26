@@ -168,7 +168,8 @@ write and end it before you stop.
    the verdict only on a completed attempt at an operation whose validation level is `Checkpoint`.
    Work that could not be carried out at all is `end_run` with `outcome: "Failed"` and the reason.
    Send `usage` when the harness knows what the session cost. **Before `end_run`, invoke
-   `mentat-linker` with this run — every time, a run that wrote nothing included**: the rows this
+   `mentat-linker` with this run — every time, a run that wrote nothing included, the environment scan
+   alone excepted, which types no links**: the rows this
    session wrote get their meaning while the context that wrote them is in the window; its lines go
    into the summary. A short or empty list is normal — the night types the rest — and "nothing was
    written, so there is nothing to type" is the linker's answer to give, never yours to assume.
@@ -195,14 +196,25 @@ what is true, and the consequence is the product's.
 agent, no computer to choose. In this order:
 
 The one exception is the **Environment Scanner**, the account's own routine: it is a row of the plan too,
-and is run as one, whether or not `list_routines` shows it. Boot the agent, then go to
+and is run as one. Boot the agent, then go to
 `mentat-operation`, "The environment scan". It asks which project when none is named.
 
 Started by the scheduler it is not run as a row. The prompt says "on every project it is switched on for":
-read `list_routines` on each project of `list_projects`, and for every one whose Environment Scanner answers
-`isThisProjectOn: true` open its run with `start_run(projectId, routineId, startedAs: "Schedule", computerId,
-computerName)`, do what `get_routine` says, end it with the report, and go on to the next. Each project has a
-start of its own, so each takes the computer once. A refusal ends that project's turn and not the others'.
+read `list_routines` on any one project of `list_projects`. The Environment Scanner's `projects` are the ones
+to scan. **No project left: end at once and say so**, "The Environment Scanner covers no project, so nothing
+was scanned.", without a run. Else:
+
+- **Open the run of every one of them first, before the first scan**: `start_run(projectId, routineId,
+  startedAs: "Schedule", computerId, computerName)` for each, one call after another. Each project has a start
+  of its own, so each takes the computer once. Why first: a scheduled time may be started for 15 minutes, and one
+  scan takes longer, so a project opened after a scan is refused. A refusal ends that project's turn and
+  not the others'.
+- **Then scan them one after another**, each inside its own run: do what `get_routine` says, by the rules of a
+  routine's run in `mentat-operation`, "The environment scan", end the run with the brief, and go on to the next.
+  A scan that cannot be carried out ends that run as `Failed` with what stopped it, which files the report that
+  says which project and why, and the next one goes on.
+
+Close with one line for each project: scanned, or not and why.
 
 1. **Find it.** The project by the name the person used (`list_projects`), the routine by its name in
    `list_routines(projectId)`, and `get_routine` for its instructions and the agent it names. No project
@@ -485,7 +497,7 @@ costs". G is a goal (G-01 the mission), H a hypothesis, T an experiment, E a pie
 question, R a risk, IDEA an idea, W a task or another item on the board, DEC a decision; an entry's
 code starts with its block's: CS Customer Segments, VP Value Proposition, CH Channels, CR Customer
 Relationships, RS Revenue Streams, CO Cost Structure, KR Key Resources, KA Key Activities, KP Key
-Partners, CL Competitive Landscape, MM Market Mechanics, ID Innovation and Dislocation. Name a block by
+Partners, CL Competitive Landscape, EN Environment, which also holds the older entries coded MM and ID. Name a block by
 its name, a step of the plan by its title, a tier of the plan by its name, Discovery or Economics —
 never its code, such as T4, alone. A bare code belongs only in a tool call.
 
